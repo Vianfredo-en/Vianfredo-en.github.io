@@ -12,7 +12,7 @@ python3 -m http.server 4173
 
 Open `http://localhost:4173/`. The portal links to `model3.html`, `model2.html`, `calibration.html`, `voice-setup.html`, and the chess clock at `chess-clock/`. `model.json`/`weights.bin` and `model2.json`/`weights-1.bin` must remain beside their pages. The local TensorFlow.js bundle is `tf.min.js`.
 
-The public site is also available under [`/keyboard-tuner/`](https://vianfredo-en.github.io/keyboard-tuner/).
+The public site also includes the [`keyboard tuner`](https://vianfredo-en.github.io/keyboard-tuner/), [`chess clock`](https://vianfredo-en.github.io/chess-clock/), and [four-player Ludo game](https://vianfredo-en.github.io/Ultimate-Lodo/).
 
 ## Run the Python voice tools
 

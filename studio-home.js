@@ -51,6 +51,16 @@ const studioPortalConfig = {
       description: "Play with custom time controls, Fischer increment, Bronstein delay, and a chessboard backdrop.",
       buttonText: "Launch Chess Clock",
       url: "./chess-clock/"
+    },
+    {
+      id: "ultimate-ludo",
+      icon: "🎲",
+      title: "Ultimate Ludo",
+      badge: "Browser",
+      badgeClass: "badge-beta",
+      description: "A colorful four-player Ludo game for pass-and-play on one device.",
+      buttonText: "Play Ludo",
+      url: "./Ultimate-Lodo/"
     }
   ]
 };
