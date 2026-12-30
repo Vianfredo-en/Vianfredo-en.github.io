@@ -1,0 +1,8 @@
+numpy
+scipy
+sounddevice
+noisereduce
+speechbrain
+torch
+torchaudio
+faster-whisper

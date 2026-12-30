@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Voice Setup · AI Audio &amp; Pitch Studio</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="./wallpaper.css" />
+  <style>
+    body { margin: 0; min-height: 100vh; color: #fff; font-family: system-ui,sans-serif; }
+    main { width: min(820px,calc(100% - 32px)); margin: 32px auto; padding: 24px; border: 1px solid #2b334a; border-radius: 12px; background: rgba(22,27,41,.97); }
+    p,li { color: #a3adc7; line-height: 1.55; }
+    a { color: #93c5fd; }
+    pre { overflow-x: auto; padding: 16px; border-radius: 8px; background: #0c0f18; }
+    code { color: #c4d5ff; }
+  </style>
+</head>
+<body class="theme-piano">
+  <main>
+    <a href="./index.html">← Studio home</a>
+    <h1>Local Voice Verification &amp; Transcription</h1>
+    <p>These command-line Python tools run locally. Voice verification is a heuristic and not secure authentication; SpeechBrain and Faster-Whisper model files are downloaded the first time they are used.</p>
+    <h2>Install</h2>
+    <pre><code>python -m venv .venv
+# Windows PowerShell:
+.venv\Scripts\Activate.ps1
+# macOS/Linux:
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install sounddevice scipy noisereduce speechbrain torch torchaudio faster-whisper</code></pre>
+    <h2>One-shot 4-second verification</h2>
+    <p><code>voice_verify.py</code> uses SpeechBrain <code>SpeakerRecognition.verify_files</code> with 16 kHz, mono WAV files. It creates <code>enrolled_voice.wav</code> once, records a temporary <code>test_voice.wav</code>, verifies it, and deletes the test clip afterward.</p>
+    <pre><code>python voice_verify.py
+python voice_verify.py --list-devices</code></pre>
+    <h2>Continuous verification and transcription</h2>
+    <p><code>voice_filter.py</code> noise-reduces microphone chunks, compares SpeechBrain speaker embeddings against <code>my_voice.wav</code>, and only transcribes passing chunks with Faster-Whisper <code>base.en</code>.</p>
+    <pre><code>python voice_filter.py --threshold 0.72
+python voice_filter.py --threshold 0.65
+python voice_filter.py --threshold 0.80</code></pre>
+    <p>Lower the threshold if your own voice is rejected; raise it if other voices pass. Re-enroll with the same room and microphone setup for best results.</p>
+    <h2>Windows and audio notes</h2>
+    <ul>
+      <li><code>OSError: [WinError 1314]</code> while loading SpeechBrain means Windows blocked a Hugging Face model-cache symlink. Enable <strong>Settings → System → For developers → Developer Mode</strong>, or run the terminal as Administrator.</li>
+      <li>Both verification scripts record 16 kHz mono WAV. Use a clean, clearly audible enrollment with minimal room noise.</li>
+      <li>If microphone access fails, inspect devices with <code>python voice_verify.py --list-devices</code>, then select the correct input in the script's command-line options where supported.</li>
+    </ul>
+    <p><a href="./voice_verify.py" download>Download voice_verify.py</a> · <a href="./voice_filter.py" download>Download voice_filter.py</a> · <a href="./requirements-voice.txt" download>Download dependency list</a></p>
+  </main>
+</body>
+</html>

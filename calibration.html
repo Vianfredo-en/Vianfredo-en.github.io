@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>12-Note Calibration · AI Audio &amp; Pitch Studio</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="./wallpaper.css" />
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; color: #fff; font-family: system-ui,sans-serif; }
+    main { width: min(760px,calc(100% - 32px)); margin: 28px auto; padding: 24px; border: 1px solid #2b334a; border-radius: 12px; background: rgba(22,27,41,.96); }
+    a { color: #93c5fd; }
+    p { color: #a3adc7; line-height: 1.5; }
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    select,button { padding: 10px 12px; border: 1px solid #3c4766; border-radius: 8px; }
+    select { background: #0c0f18; color: #fff; }
+    button { background: #2563eb; color: white; font-weight: 650; cursor: pointer; }
+    button:disabled { opacity: .6; cursor: wait; }
+    #status { min-height: 1.5em; color: #a7f3d0; }
+    .samples { display: grid; grid-template-columns: repeat(auto-fit,minmax(100px,1fr)); gap: 8px; margin: 18px 0; }
+    .sample { padding: 10px; border: 1px solid #303a54; border-radius: 8px; background: #111827; }
+    .sample.saved { border-color: #22c55e; }
+    kbd { padding: 2px 6px; border: 1px solid #59647e; border-radius: 4px; background: #111827; }
+  </style>
+</head>
+<body class="theme-piano">
+  <nav class="wallpaper-bar" aria-label="Instrument wallpaper">
+    <span>Background:</span>
+    <button type="button" data-wallpaper="theme-piano" aria-pressed="true">Piano</button>
+    <button type="button" data-wallpaper="theme-guitar" aria-pressed="false">Guitar</button>
+    <button type="button" data-wallpaper="theme-strings" aria-pressed="false">Sheet music</button>
+  </nav>
+  <main>
+    <a href="./index.html">← Studio home</a>
+    <h1>12-Note Calibration</h1>
+    <p>Play one clear, sustained note for each selected pitch class. Each capture lasts 1.5 seconds and is stored locally as a compact 128-bin spectral fingerprint. Captures are reference data only; they do not retrain the frozen classifier weights.</p>
+    <div class="controls">
+      <label for="pitch-note">Pitch class</label>
+      <select id="pitch-note"></select>
+      <button id="record-note" type="button">Record note (1.5 s)</button>
+      <button id="clear-notes" type="button">Clear saved samples</button>
+    </div>
+    <p id="status" aria-live="polite">Ready. Press R to record the selected note.</p>
+    <div class="samples" id="sample-list"></div>
+    <p>Shortcuts: <kbd>R</kbd> record selected note · <kbd>1</kbd> Piano · <kbd>2</kbd> Guitar · <kbd>3</kbd> Sheet Music</p>
+  </main>
+  <script src="./wallpaper.js"></script>
+  <script src="./calibration.js"></script>
+</body>
+</html>

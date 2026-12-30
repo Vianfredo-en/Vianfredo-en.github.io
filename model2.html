@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Model2 Audio Classifier</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="./wallpaper.css" />
+  <script src="./tf.min.js"></script>
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, sans-serif; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #111827; }
+    main { width: min(680px, calc(100% - 32px)); }
+    h1 { margin: 0 0 16px; }
+    .actions { display: flex; gap: 8px; }
+    nav { display: flex; gap: 12px; margin-bottom: 20px; }
+    nav a { color: #93c5fd; }
+    button { border: 0; border-radius: 8px; padding: 12px 16px; background: #2563eb; color: white; font-weight: 700; cursor: pointer; }
+    button:disabled { opacity: .6; cursor: wait; }
+    #reset { background: #374151; }
+    #status { color: #a7f3d0; min-height: 24px; margin: 12px 0; }
+    .row { display: grid; grid-template-columns: 180px 1fr 56px; gap: 10px; align-items: center; margin: 7px 0; }
+    .bar { height: 10px; background: #374151; border-radius: 999px; overflow: hidden; }
+    .fill { height: 100%; background: #22c55e; width: 0; }
+    .value { text-align: right; font-variant-numeric: tabular-nums; }
+    .candidate-controls { display: flex; align-items: center; gap: 12px; margin: 24px 0 8px; }
+    .candidate-controls input { flex: 1; }
+    .noise-controls { display: flex; align-items: center; gap: 12px; margin: 12px 0; }
+    .noise-controls input { flex: 1; }
+    #candidates { display: flex; flex-wrap: wrap; gap: 8px; min-height: 36px; }
+    .candidate { padding: 7px 10px; border-radius: 999px; background: #14532d; font-variant-numeric: tabular-nums; }
+    .note { color: #9ca3af; font-size: .9rem; }
+    .recording-panel { margin: 24px 0; padding: 16px; border-radius: 10px; background: #1f2937; }
+    .level-meter { height: 14px; margin: 8px 0; border-radius: 999px; overflow: hidden; background: #374151; }
+    #input-level { width: 0; height: 100%; background: #22c55e; transition: width 80ms linear; }
+    .gain-control { display: flex; align-items: center; gap: 12px; }
+    .gain-control input { flex: 1; }
+    #recording-playback { width: 100%; margin-top: 12px; }
+  </style>
+</head>
+<body>
+  <nav class="wallpaper-bar" aria-label="Instrument wallpaper">
+    <span>Background:</span>
+    <button type="button" data-wallpaper="theme-piano" aria-pressed="true">Piano</button>
+    <button type="button" data-wallpaper="theme-guitar" aria-pressed="false">Guitar</button>
+    <button type="button" data-wallpaper="theme-strings" aria-pressed="false">Sheet music</button>
+  </nav>
+  <main>
+    <h1>Model2 Audio Classifier</h1>
+    <nav><a href="./index.html">Studio home</a><a href="./model3.html">Model 3</a><a href="./calibration.html">Calibration</a></nav>
+    <div class="actions">
+      <button id="start">Start microphone</button>
+      <button id="reset" disabled>Reset</button>
+    </div>
+    <div id="status">Loading model...</div>
+    <section class="recording-panel" aria-labelledby="recording-title">
+      <h2 id="recording-title">Mic check and piano recording</h2>
+      <p class="note">Aim the mic toward the piano, about 30–60 cm away. Keep room noise low. Green is a healthy level; avoid red/clipping. Recording stays on this device.</p>
+      <div class="level-meter" role="meter" aria-label="Microphone input level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="input-level"></div></div>
+      <div id="input-guidance" class="note" aria-live="polite">Start the microphone for a level check.</div>
+      <div class="gain-control">
+        <label for="mic-gain">Input boost</label>
+        <input id="mic-gain" type="range" min="0.5" max="3" step="0.1" value="1" />
+        <output id="mic-gain-value">1.0×</output>
+      </div>
+      <div class="actions">
+        <button id="record-clip" disabled>Record piano (max 30 s)</button>
+        <button id="stop-recording" disabled>Stop recording</button>
+        <button id="delete-recording" disabled>Delete clip</button>
+      </div>
+      <audio id="recording-playback" controls hidden></audio>
+      <a id="download-recording" hidden>Download recording</a>
+      <div id="recording-status" class="note" aria-live="polite">Start the microphone before recording.</div>
+    </section>
+    <h2>Likely pitch candidates</h2>
+    <p class="note">Experimental: this model was trained to choose one class, so simultaneous notes are guesses, not independent detections.</p>
+    <div class="candidate-controls">
+      <label for="threshold">Minimum score</label>
+      <input id="threshold" type="range" min="5" max="80" value="30" />
+      <output id="threshold-value">30%</output>
+    </div>
+    <div class="noise-controls">
+      <label for="noise-threshold">Reject as noise above</label>
+      <input id="noise-threshold" type="range" min="85" max="95" value="85" />
+      <output id="noise-threshold-value">85%</output>
+    </div>
+    <div id="candidates" aria-live="polite">Start the microphone to see candidates.</div>
+    <h2>Class scores</h2>
+    <div id="labels"></div>
+  </main>
+  <script src="wallpaper.js"></script>
+  <script>
+    window.MODEL_CONFIG = {
+      title: "Model2 Audio Classifier",
+      modelUrl: "./model2.json",
+      labels: ["A","A#","B","Background Noise","C#","D","D#","E","F","F#","G#"]
+    };
+  </script>
+  <script src="classifier.js"></script>
+</body>
+</html>

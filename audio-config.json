@@ -1,0 +1,27 @@
+{
+  "audioEngine": {
+    "sampleRate": 44100,
+    "fftSize": 2048,
+    "smoothingTimeConstant": 0.85,
+    "inferenceIntervalMs": 100,
+    "reuseSingleAudioContext": true,
+    "suspendWhenTabHidden": true
+  },
+  "noiseGate": {
+    "minRmsAmplitude": 0.015,
+    "bandpassMinHz": 27.5,
+    "bandpassMaxHz": 4186.0
+  },
+  "pitchScoring": {
+    "minimumScorePercent": 30,
+    "rejectAsNoiseAbovePercent": 85,
+    "centsTolerance": 35,
+    "minHoldDurationMs": 90,
+    "cooldownBetweenNotesMs": 120
+  },
+  "stabilityGuard": {
+    "reuseSingleAudioContext": true,
+    "suspendWhenTabHidden": true
+  },
+  "maxHistoryBufferLength": 50
+}
