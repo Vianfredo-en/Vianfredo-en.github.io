@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#101512">
+    <title>Modern Chess — Local two-player chess</title>
+    <meta name="description" content="A polished, local two-player chess game with full FIDE rules.">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="style.css">
+    <script type="module" src="app.mjs"></script>
+  </head>
+  <body>
+    <div class="page-glow"></div>
+    <main class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="Modern Chess home">
+          <span class="brand-mark" aria-hidden="true">♞</span>
+          <span>modern<span class="brand-light">chess</span></span>
+        </a>
+        <div class="session-label"><span class="live-dot"></span> LOCAL MATCH</div>
+        <button class="icon-button sound-toggle" id="sound-toggle" type="button" aria-label="Turn sound off" title="Toggle move sounds">
+          <span id="sound-icon" aria-hidden="true">♫</span>
+        </button>
+      </header>
+
+      <section class="intro">
+        <div>
+          <p class="eyebrow">THE CLASSIC, REIMAGINED</p>
+          <h1>Make your <span>next move.</span></h1>
+          <p class="intro-copy">A quiet board. Two minds. Your game, your pace.</p>
+        </div>
+        <div class="game-tag"><span class="tag-icon">♙</span> TWO PLAYER <span class="tag-separator">/</span> ONE DEVICE</div>
+      </section>
+
+      <section class="game-layout" aria-label="Chess game">
+        <div class="board-column">
+          <div class="player-card opponent-card" id="black-player">
+            <div class="player-identity">
+              <span class="player-avatar black-avatar" aria-hidden="true">♚</span>
+              <div><span class="player-name">Black</span><span class="player-caption" id="black-caption">Waiting to play</span></div>
+            </div>
+            <div class="player-extras">
+              <span class="captured-pieces" id="black-captured" aria-label="Pieces captured by Black"></span>
+              <span class="clock" id="black-clock">∞</span>
+            </div>
+          </div>
+
+          <div class="board-frame">
+            <div class="board" id="chessboard" role="grid" aria-label="Chess board"></div>
+          </div>
+
+          <div class="player-card active-card" id="white-player">
+            <div class="player-identity">
+              <span class="player-avatar white-avatar" aria-hidden="true">♔</span>
+              <div><span class="player-name">White <span class="you-label">BOTTOM</span></span><span class="player-caption" id="white-caption">Your move</span></div>
+            </div>
+            <div class="player-extras">
+              <span class="captured-pieces" id="white-captured" aria-label="Pieces captured by White"></span>
+              <span class="clock" id="white-clock">∞</span>
+            </div>
+          </div>
+
+          <div class="board-footer"><span><span class="footer-dot"></span> PASS &amp; PLAY</span><span>WHITE TO MOVE FIRST</span></div>
+        </div>
+
+        <aside class="game-panel" aria-label="Game controls and move history">
+          <div class="panel-heading">
+            <div><p class="eyebrow">THE MATCH</p><h2>Game room</h2></div>
+            <span class="round-badge" id="round-badge">ROUND 01</span>
+          </div>
+
+          <div class="turn-card" id="turn-card">
+            <div class="turn-indicator"><span class="turn-piece" id="turn-piece">♔</span></div>
+            <div class="turn-copy"><span class="turn-label" id="turn-label">White to move</span><span class="turn-detail" id="turn-detail">Choose a piece to begin</span></div>
+            <span class="turn-pulse"></span>
+          </div>
+
+          <div class="history-section">
+            <div class="section-heading"><span>MOVE HISTORY</span><span id="move-count">0 MOVES</span></div>
+            <div class="move-list" id="move-list" aria-live="polite">
+              <div class="empty-history"><span class="empty-knight">♘</span><span>Your match will appear here.</span></div>
+            </div>
+          </div>
+
+          <div class="draw-offer" id="draw-offer" hidden>
+            <span id="draw-offer-text">A draw was offered.</span>
+            <div class="offer-actions">
+              <button class="small-button accept-button" id="accept-draw" type="button">Accept</button>
+              <button class="small-button" id="decline-draw" type="button">Decline</button>
+            </div>
+          </div>
+
+          <div class="controls-section">
+            <div class="section-heading"><span>GAME CONTROLS</span></div>
+            <div class="control-row">
+              <button class="control-button" id="undo-button" type="button" disabled><span aria-hidden="true">↶</span> Undo</button>
+              <button class="control-button" id="restart-button" type="button"><span aria-hidden="true">⟳</span> New game</button>
+            </div>
+            <label class="time-control">
+              <span>TIME CONTROL</span>
+              <select id="time-control">
+                <option value="unlimited">Unlimited</option>
+                <option value="bullet">Bullet · 1 + 0</option>
+                <option value="blitz">Blitz · 3 + 2</option>
+                <option value="rapid">Rapid · 10 + 0</option>
+                <option value="classical">Classical · 30 + 0</option>
+              </select>
+            </label>
+            <div class="control-row action-row">
+              <button class="text-button" id="claim-draw" type="button" hidden>Claim draw</button>
+              <button class="text-button" id="offer-draw" type="button">Offer draw</button>
+              <button class="text-button resign-button" id="resign-button" type="button">Resign</button>
+            </div>
+          </div>
+
+          <p class="panel-note"><span>♟</span> Full FIDE rules · No accounts, no distractions.</p>
+        </aside>
+      </section>
+
+      <footer class="page-footer"><span>MADE FOR THE LOVE OF THE GAME</span><span>EST. OVER A THOUSAND YEARS AGO. STILL YOUR MOVE.</span></footer>
+    </main>
+
+    <dialog class="promotion-dialog" id="promotion-dialog" aria-labelledby="promotion-title">
+      <form method="dialog">
+        <p class="eyebrow">A PAWN REACHES THE END</p>
+        <h2 id="promotion-title">Choose your promotion</h2>
+        <div class="promotion-options" id="promotion-options"></div>
+        <button class="cancel-promotion" value="cancel">Cancel move</button>
+      </form>
+    </dialog>
+
+    <dialog class="result-dialog" id="result-dialog" aria-labelledby="result-title">
+      <div class="result-mark" id="result-mark">♕</div>
+      <p class="eyebrow">MATCH COMPLETE</p>
+      <h2 id="result-title">White wins</h2>
+      <p class="result-detail" id="result-detail">Checkmate.</p>
+      <button class="result-undo" id="result-undo" type="button">Undo last move</button>
+      <button class="primary-button" id="result-restart" type="button">Play again <span aria-hidden="true">→</span></button>
+    </dialog>
+  </body>
+</html>

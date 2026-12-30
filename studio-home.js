@@ -71,6 +71,26 @@ const studioPortalConfig = {
       description: "A colorful four-player Ludo game for pass-and-play on one device.",
       buttonText: "Play Ludo",
       url: "./Ultimate-Lodo/"
+    },
+    {
+      id: "snakes-and-ladders",
+      icon: "🐍",
+      title: "Snakes & Ladders",
+      badge: "No account",
+      badgeClass: "badge-live",
+      description: "A classic two-player board game. Play together on one device with no sign-in required.",
+      buttonText: "Play Snakes & Ladders",
+      url: "./snake-and-ladder/"
+    },
+    {
+      id: "modern-chess",
+      icon: "♞",
+      title: "Modern Chess — Two Player",
+      badge: "Full Rules",
+      badgeClass: "badge-live",
+      description: "Play local pass-and-play chess with legal moves, clocks, history, and FIDE draw rules.",
+      buttonText: "Play Modern Chess",
+      url: "./Ultimate-Chess/"
     }
   ]
 };
