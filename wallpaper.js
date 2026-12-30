@@ -1,4 +1,15 @@
-const WALLPAPER_THEMES = ["theme-piano", "theme-guitar", "theme-strings"];
+const WALLPAPER_THEMES = [
+  "theme-piano",
+  "theme-guitar",
+  "theme-strings",
+  "theme-chess",
+  "theme-connect4",
+  "theme-tictactoe",
+  "theme-snakes-ladders",
+  "theme-checkers",
+  "theme-ludo",
+  "theme-instruments"
+];
 const WALLPAPER_STORAGE_KEY = "instrumentWallpaper";
 const wallpaperButtons = [...document.querySelectorAll("[data-wallpaper]")];
 
@@ -22,7 +33,7 @@ try {
 } catch (error) {
   console.warn("Could not read wallpaper preference", error);
 }
-setWallpaper(WALLPAPER_THEMES.includes(savedWallpaper) ? savedWallpaper : "theme-piano");
+setWallpaper(WALLPAPER_THEMES.includes(savedWallpaper) ? savedWallpaper : "theme-chess");
 
 wallpaperButtons.forEach((button) => {
   button.addEventListener("click", () => setWallpaper(button.dataset.wallpaper));

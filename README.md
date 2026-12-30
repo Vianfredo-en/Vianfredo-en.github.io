@@ -14,6 +14,8 @@ Open `http://localhost:4173/`. The portal links to `model3.html`, `model2.html`,
 
 The public site also includes the [`keyboard tuner`](https://vianfredo-en.github.io/keyboard-tuner/), [`chess clock`](https://vianfredo-en.github.io/chess-clock/), [four-player Ludo game](https://vianfredo-en.github.io/Ultimate-Lodo/), and [Tic Tac Toe](https://vianfredo-en.github.io/tic-tac-toe/).
 
+The homepage background picker offers Chess, Connect 4, Tic Tac Toe, Snakes & Ladders, Checkers, Ludo, and Instruments patterns. The selected background is saved in the browser.
+
 ## Run the Python voice tools
 
 Python 3.10+ is recommended. On Debian/Ubuntu, install PortAudio if needed with `sudo apt-get install libportaudio2`. Create an environment and install dependencies:

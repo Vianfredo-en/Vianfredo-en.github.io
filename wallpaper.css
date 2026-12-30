@@ -31,6 +31,64 @@ body.theme-strings {
 }
 
 .wallpaper-bar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+body.theme-chess {
+  background-image:
+    linear-gradient(rgba(12, 15, 24, 0.62), rgba(12, 15, 24, 0.62)),
+    repeating-conic-gradient(#b58863 0% 25%, #f0d9b5 0% 50%);
+  background-size: auto, 60px 60px;
+}
+
+body.theme-connect4 {
+  background-image:
+    linear-gradient(rgba(12, 15, 24, 0.46), rgba(12, 15, 24, 0.46)),
+    radial-gradient(circle, #121212 18px, #003d82 19px, #003d82 21px, #0055b3 22px);
+  background-size: auto, 55px 55px;
+}
+
+body.theme-tictactoe {
+  background-image:
+    linear-gradient(rgba(12, 15, 24, 0.66), rgba(12, 15, 24, 0.66)),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg stroke='%23ffffff' stroke-opacity='.3' stroke-width='3' fill='none'%3E%3Cpath d='M40 10v100M80 10v100M10 40h100M10 80h100'/%3E%3Cpath d='m16 16 16 16m0-16L16 32m72 56 16 16m0-16L88 104' stroke='%23ff6b6b'/%3E%3Ccircle cx='60' cy='60' r='9' stroke='%234ecdc4'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: auto, 120px 120px;
+}
+
+body.theme-snakes-ladders {
+  background-image:
+    linear-gradient(rgba(12, 15, 24, 0.58), rgba(12, 15, 24, 0.58)),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cpath fill='%23ffadad' fill-opacity='.55' d='M0 0h50v50H0z'/%3E%3Cpath fill='%239bf6ff' fill-opacity='.55' d='M50 50h50v50H50z'/%3E%3Cpath fill='%23caffbf' fill-opacity='.55' d='M50 0h50v50H50z'/%3E%3Cg stroke='%238d5524' stroke-width='3' fill='none'%3E%3Cpath d='m20 90 55-80m14 6L34 96M26 80l14 6m-2-24 14 6m2-24 14 6m-2-24 14 6'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: auto, 100px 100px;
+}
+
+body.theme-checkers {
+  background-image:
+    radial-gradient(circle at 25% 25%, #d62828 14px, #9b1b1b 16px, transparent 17px),
+    radial-gradient(circle at 75% 75%, #f8f9fa 14px, #ced4da 16px, transparent 17px),
+    linear-gradient(rgba(12, 15, 24, 0.42), rgba(12, 15, 24, 0.42)),
+    repeating-conic-gradient(#b51717 0% 25%, #2b2b2b 0% 50%);
+  background-size: 80px 80px;
+  background-position: 0 0, 0 0, 0 0, 0 0;
+}
+
+body.theme-ludo {
+  background-image:
+    linear-gradient(rgba(12, 15, 24, 0.62), rgba(12, 15, 24, 0.62)),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Crect width='48' height='48' fill='%23e63946'/%3E%3Crect x='72' width='48' height='48' fill='%232a9d8f'/%3E%3Crect y='72' width='48' height='48' fill='%23457b9d'/%3E%3Crect x='72' y='72' width='48' height='48' fill='%23f4a261'/%3E%3Cpath d='M48 48h24v24H48z' fill='%23ffffff'/%3E%3Cpath d='M48 0v120m24-120v120M0 48h120M0 72h120' stroke='%23cccccc' stroke-width='2'/%3E%3C/svg%3E");
+  background-size: auto, 120px 120px;
+}
+
+body.theme-instruments {
+  background-image:
+    linear-gradient(rgba(12, 15, 24, 0.68), rgba(12, 15, 24, 0.68)),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cg stroke='%23ffd700' stroke-opacity='.34' stroke-width='2' fill='none'%3E%3Cpath d='M0 25h140M0 35h140M0 45h140M0 55h140M0 65h140'/%3E%3Cpath d='M41 55V22l21-4v32'/%3E%3C/g%3E%3Cellipse cx='35' cy='55' rx='6' ry='4' fill='%23ffd700' fill-opacity='.5'/%3E%3Cellipse cx='56' cy='50' rx='6' ry='4' fill='%23ffd700' fill-opacity='.5'/%3E%3Cpath d='M95 115c-10 0-15-10-7-18-5-7 2-15 10-12l14-14 5 5-14 14c3 8-5 15-12 10 8 8 14 15 4 15z' fill='none' stroke='%23ff9f1c' stroke-width='2'/%3E%3C/svg%3E");
+  background-size: auto, 140px 140px;
+}
+
+.wallpaper-bar {
   display: flex;
   align-items: center;
   gap: 8px;
