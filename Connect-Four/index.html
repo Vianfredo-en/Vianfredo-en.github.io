@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101a31">
+  <title>Four in a Row</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #101a31;
+      color: #f5f7ff;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      padding: 32px 16px;
+      background: radial-gradient(ellipse at 50% 0%, #24375e 0%, #101a31 58%);
+    }
+
+    main { width: min(100%, 620px); text-align: center; }
+
+    .eyebrow {
+      margin: 0 0 8px;
+      color: #91a5d2;
+      font-size: .75rem;
+      font-weight: 800;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+    }
+
+    h1 { margin: 0; font-size: clamp(2rem, 7vw, 3.25rem); letter-spacing: -.05em; }
+    .subtitle { margin: 8px 0 24px; color: #afbddb; }
+
+    .scoreboard {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin: 0 auto 18px;
+    }
+
+    .player-card {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 128px;
+      padding: 10px 14px;
+      border: 1px solid #ffffff1a;
+      border-radius: 14px;
+      background: #ffffff0a;
+      color: #bdc9e2;
+      font-size: .9rem;
+      transition: border-color .2s, background .2s, color .2s;
+    }
+
+    .player-card.active { border-color: #91a5d2; background: #ffffff16; color: #fff; }
+    .token { width: 15px; height: 15px; flex: 0 0 15px; border-radius: 50%; }
+    .token.red { background: #ff5964; }
+    .token.yellow { background: #ffd166; }
+    .versus { color: #7e8eaf; font-size: .75rem; font-weight: 800; }
+
+    .status {
+      min-height: 28px;
+      margin: 0 0 14px;
+      color: #e0e8fa;
+      font-size: 1rem;
+      font-weight: 650;
+    }
+
+    .board-wrap {
+      padding: clamp(10px, 3vw, 18px);
+      border: 1px solid #ffffff1a;
+      border-radius: 24px;
+      background: #17264a;
+      box-shadow: 0 24px 70px #0006, inset 0 1px #ffffff12;
+    }
+
+    .column-controls, .board {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: clamp(5px, 1.5vw, 10px);
+    }
+
+    .column-controls { margin-bottom: 10px; }
+
+    .drop-button {
+      min-width: 0;
+      min-height: 40px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      background: transparent;
+      color: #b6c4e1;
+      cursor: pointer;
+      font: inherit;
+      font-size: 1.15rem;
+      font-weight: 800;
+      transition: background .15s, color .15s, transform .15s;
+    }
+
+    .drop-button:hover:not(:disabled), .drop-button:focus-visible {
+      outline: none;
+      background: #ffffff12;
+      color: #fff;
+      transform: translateY(-2px);
+    }
+
+    .drop-button:disabled { cursor: not-allowed; opacity: .35; }
+
+    .board {
+      padding: clamp(9px, 2vw, 15px);
+      border-radius: 16px;
+      background: linear-gradient(145deg, #446fe0, #2850bd);
+      box-shadow: inset 0 3px 8px #0e245b66, 0 8px 18px #07122c66;
+    }
+
+    .slot {
+      aspect-ratio: 1;
+      min-width: 0;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      border-radius: 50%;
+      background: #122348;
+      box-shadow: inset 0 4px 8px #07163299, 0 1px 0 #ffffff20;
+    }
+
+    .disc {
+      width: 83%;
+      height: 83%;
+      border-radius: 50%;
+      box-shadow: inset 0 3px 5px #ffffff45, inset 0 -5px 8px #0003, 0 2px 3px #08163366;
+      animation: drop-in .2s ease-out both;
+    }
+
+    .disc.red { background: linear-gradient(145deg, #ff7780, #e83c4b); }
+    .disc.yellow { background: linear-gradient(145deg, #ffe18a, #f2b92f); }
+    .disc.winner { outline: 3px solid #fff; outline-offset: 2px; animation: pulse .7s ease-in-out infinite alternate; }
+
+    .actions { margin-top: 20px; }
+
+    .restart {
+      min-height: 44px;
+      padding: 0 20px;
+      border: 1px solid #ffffff2b;
+      border-radius: 12px;
+      background: #ffffff12;
+      color: #f5f7ff;
+      cursor: pointer;
+      font: inherit;
+      font-size: .9rem;
+      font-weight: 700;
+      transition: background .15s, transform .15s;
+    }
+
+    .restart:hover { background: #ffffff20; transform: translateY(-1px); }
+    :focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+    .hint { margin: 14px 0 0; color: #8799bd; font-size: .8rem; }
+
+    @keyframes drop-in { from { transform: translateY(-14px) scale(.8); opacity: .4; } to { transform: translateY(0) scale(1); opacity: 1; } }
+    @keyframes pulse { to { box-shadow: 0 0 0 5px #ffffff30; } }
+
+    @media (max-width: 440px) {
+      body { padding: 24px 10px; }
+      .scoreboard { gap: 7px; }
+      .player-card { min-width: 0; padding: 9px 10px; font-size: .8rem; }
+      .versus { font-size: .65rem; }
+      .drop-button { min-height: 34px; }
+      .board-wrap { border-radius: 18px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="eyebrow">A two-player classic</p>
+    <h1>Four in a Row</h1>
+    <p class="subtitle">Drop four discs in a row to win.</p>
+
+    <section class="scoreboard" aria-label="Players">
+      <div class="player-card" id="player-one"><span class="token red" aria-hidden="true"></span><span>Player 1</span></div>
+      <span class="versus" aria-hidden="true">VS</span>
+      <div class="player-card" id="player-two"><span class="token yellow" aria-hidden="true"></span><span>Player 2</span></div>
+    </section>
+
+    <p class="status" id="status" role="status" aria-live="polite">Player 1's turn — choose a column.</p>
+
+    <section class="board-wrap" aria-label="Four in a Row game">
+      <div class="column-controls" id="column-controls" aria-label="Drop a disc in a column"></div>
+      <div class="board" id="board" role="grid" aria-label="Game board, 6 rows by 7 columns"></div>
+    </section>
+
+    <div class="actions">
+      <button class="restart" id="restart" type="button">New game · switch starter</button>
+      <p class="hint">Take turns dropping a disc. No take-backs.</p>
+    </div>
+  </main>
+
+  <script>
+    const ROWS = 6;
+    const COLUMNS = 7;
+    const CONNECT = 4;
+    const COLORS = { 1: 'red', 2: 'yellow' };
+    const PLAYER_NAMES = { 1: 'Player 1', 2: 'Player 2' };
+    const DIRECTIONS = [[0, 1], [1, 0], [1, 1], [1, -1]];
+
+    const boardElement = document.querySelector('#board');
+    const controlsElement = document.querySelector('#column-controls');
+    const statusElement = document.querySelector('#status');
+    const restartButton = document.querySelector('#restart');
+    const playerCards = {
+      1: document.querySelector('#player-one'),
+      2: document.querySelector('#player-two')
+    };
+
+    let grid;
+    let currentPlayer;
+    let startingPlayer = 1;
+    let gameOver;
+    let winningCells;
+
+    function initialize() {
+      grid = Array.from({ length: ROWS }, () => Array(COLUMNS).fill(0));
+      currentPlayer = startingPlayer;
+      gameOver = false;
+      winningCells = new Set();
+      drawBoard();
+      updateStatus(`${PLAYER_NAMES[currentPlayer]}'s turn — choose a column.`);
+    }
+
+    function drawBoard() {
+      controlsElement.replaceChildren();
+      boardElement.replaceChildren();
+
+      for (let column = 0; column < COLUMNS; column += 1) {
+        const button = document.createElement('button');
+        button.className = 'drop-button';
+        button.type = 'button';
+        button.dataset.column = String(column);
+        button.textContent = '↓';
+        button.setAttribute('aria-label', `Drop a ${COLORS[currentPlayer]} disc in column ${column + 1}`);
+        button.disabled = gameOver || grid[0][column] !== 0;
+        controlsElement.append(button);
+      }
+
+      for (let row = 0; row < ROWS; row += 1) {
+        for (let column = 0; column < COLUMNS; column += 1) {
+          const slot = document.createElement('div');
+          slot.className = 'slot';
+          slot.setAttribute('role', 'gridcell');
+          slot.setAttribute('aria-label', `Row ${row + 1}, column ${column + 1}: ${grid[row][column] ? PLAYER_NAMES[grid[row][column]] : 'empty'}`);
+
+          if (grid[row][column] !== 0) {
+            const disc = document.createElement('span');
+            disc.className = `disc ${COLORS[grid[row][column]]}`;
+            disc.setAttribute('aria-hidden', 'true');
+            if (winningCells.has(`${row},${column}`)) disc.classList.add('winner');
+            slot.append(disc);
+          }
+
+          boardElement.append(slot);
+        }
+      }
+
+      for (const player of [1, 2]) {
+        playerCards[player].classList.toggle('active', !gameOver && currentPlayer === player);
+      }
+    }
+
+    function updateStatus(message) {
+      statusElement.textContent = message;
+    }
+
+    function dropDisc(column) {
+      if (gameOver || !Number.isInteger(column) || column < 0 || column >= COLUMNS) return;
+      let row = ROWS - 1;
+      while (row >= 0 && grid[row][column] !== 0) row -= 1;
+      if (row < 0) return;
+
+      grid[row][column] = currentPlayer;
+      const winnerCells = getWinningCells(row, column, currentPlayer);
+
+      if (winnerCells.length) {
+        gameOver = true;
+        winningCells = new Set(winnerCells.map(([r, c]) => `${r},${c}`));
+        drawBoard();
+        updateStatus(`${PLAYER_NAMES[currentPlayer]} wins! Four in a row!`);
+        return;
+      }
+
+      if (grid.every(boardRow => boardRow.every(cell => cell !== 0))) {
+        gameOver = true;
+        drawBoard();
+        updateStatus("It's a draw — the board is full.");
+        return;
+      }
+
+      currentPlayer = 3 - currentPlayer;
+      drawBoard();
+      updateStatus(`${PLAYER_NAMES[currentPlayer]}'s turn — choose a column.`);
+    }
+
+    function getWinningCells(row, column, player) {
+      for (const [rowStep, columnStep] of DIRECTIONS) {
+        const line = [[row, column]];
+        for (const sign of [-1, 1]) {
+          let nextRow = row + rowStep * sign;
+          let nextColumn = column + columnStep * sign;
+          while (
+            nextRow >= 0 && nextRow < ROWS &&
+            nextColumn >= 0 && nextColumn < COLUMNS &&
+            grid[nextRow][nextColumn] === player
+          ) {
+            if (sign < 0) line.unshift([nextRow, nextColumn]);
+            else line.push([nextRow, nextColumn]);
+            nextRow += rowStep * sign;
+            nextColumn += columnStep * sign;
+          }
+        }
+        if (line.length >= CONNECT) return line;
+      }
+      return [];
+    }
+
+    controlsElement.addEventListener('click', event => {
+      const button = event.target.closest('button[data-column]');
+      if (button) dropDisc(Number(button.dataset.column));
+    });
+
+    restartButton.addEventListener('click', () => {
+      startingPlayer = 3 - startingPlayer;
+      initialize();
+    });
+
+    initialize();
+  </script>
+</body>
+</html>

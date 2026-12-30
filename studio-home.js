@@ -101,6 +101,16 @@ const studioPortalConfig = {
       description: "A friendly two-player game with scores, move tracking, and responsive play.",
       buttonText: "Play Tic Tac Toe",
       url: "./tic-tac-toe/"
+    },
+    {
+      id: "four-in-a-row",
+      icon: "🔴",
+      title: "Four in a Row",
+      badge: "Browser",
+      badgeClass: "badge-beta",
+      description: "Challenge a friend to classic two-player Connect Four.",
+      buttonText: "Play Four in a Row",
+      url: "./Connect-Four/"
     }
   ]
 };
