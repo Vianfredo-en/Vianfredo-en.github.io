@@ -91,6 +91,16 @@ const studioPortalConfig = {
       description: "Play local pass-and-play chess with legal moves, clocks, history, and FIDE draw rules.",
       buttonText: "Play Modern Chess",
       url: "./Ultimate-Chess/"
+    },
+    {
+      id: "tic-tac-toe",
+      icon: "⭕",
+      title: "Tic Tac Toe",
+      badge: "Browser",
+      badgeClass: "badge-beta",
+      description: "A friendly two-player game with scores, move tracking, and responsive play.",
+      buttonText: "Play Tic Tac Toe",
+      url: "https://vianfredo-en.github.io/tic-tac-toe/"
     }
   ]
 };
