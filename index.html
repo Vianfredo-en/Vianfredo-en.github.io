@@ -33,6 +33,12 @@
     .model-card p { margin: 0 0 20px; color: #9aa4bf; font-size: .92rem; line-height: 1.45; }
     .launch-btn { display: block; padding: 11px 16px; border-radius: 8px; background: #4f7df3; color: #fff; text-align: center; text-decoration: none; font-weight: 600; }
     .launch-btn:hover { background: #3d6be0; }
+    .embedded-game { max-width: 960px; margin: 0 auto 60px; padding: 24px; }
+    .embedded-game h2 { margin: 0 0 8px; font-size: 1.6rem; }
+    .embedded-game > p { margin: 0 0 18px; color: #a3adc7; line-height: 1.5; }
+    .game-frame { overflow: hidden; border: 1px solid #2b334a; border-radius: 12px; background: #f4f1ea; }
+    .game-frame iframe { display: block; width: 100%; height: 1140px; border: 0; }
+    @media (max-width: 700px) { .game-frame iframe { height: max(900px, calc(100vw + 560px)); } }
     @media (max-width: 560px) { header { align-items: flex-start; padding: 14px 16px; } .nav-actions { flex-direction: column; align-items: flex-end; gap: 8px; } .hero { margin-top: 32px; } }
   </style>
 </head>
@@ -56,6 +62,17 @@
     <a class="checkers-link" href="./ultimate-checkers/">Play Checkers</a>
   </section>
   <main id="models-container" class="models-grid"></main>
+  <section class="embedded-game" aria-labelledby="snakes-and-ladders-heading">
+    <h2 id="snakes-and-ladders-heading">Play Snakes &amp; Ladders</h2>
+    <p>Take turns with a friend on this device. No account or sign-in required.</p>
+    <div class="game-frame">
+      <iframe
+        src="./snake-and-ladder/"
+        title="Snakes and Ladders game"
+        loading="lazy"
+      ></iframe>
+    </div>
+  </section>
   <script src="./wallpaper.js"></script>
   <script src="./studio-home.js?v=checkers"></script>
 </body>
