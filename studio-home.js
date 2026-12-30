@@ -80,7 +80,7 @@ const studioPortalConfig = {
       badgeClass: "badge-live",
       description: "A classic two-player board game. Play together on one device with no sign-in required.",
       buttonText: "Play Snakes & Ladders",
-      url: "./snake-and-ladder/"
+      url: "./Snake-and-lader/"
     },
     {
       id: "modern-chess",
