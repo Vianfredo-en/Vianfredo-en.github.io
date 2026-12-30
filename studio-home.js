@@ -61,6 +61,16 @@ const studioPortalConfig = {
       description: "A colorful four-player Ludo game for pass-and-play on one device.",
       buttonText: "Play Ludo",
       url: "./Ultimate-Lodo/"
+    },
+    {
+      id: "snakes-and-ladders",
+      icon: "🐍",
+      title: "Snakes & Ladders",
+      badge: "No account",
+      badgeClass: "badge-live",
+      description: "A classic two-player board game. Play together on one device with no sign-in required.",
+      buttonText: "Play Snakes & Ladders",
+      url: "./snake-and-ladder/"
     }
   ]
 };
