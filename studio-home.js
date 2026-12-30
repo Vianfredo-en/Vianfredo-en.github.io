@@ -41,6 +41,16 @@ const studioPortalConfig = {
       description: "Local SpeechBrain voice verification, noise reduction, and optional Faster-Whisper transcription.",
       buttonText: "Open Voice Setup",
       url: "./voice-setup.html"
+    },
+    {
+      id: "chess-clock",
+      icon: "♟️",
+      title: "Pro Chess Clock",
+      badge: "Browser",
+      badgeClass: "badge-beta",
+      description: "Play with custom time controls, Fischer increment, Bronstein delay, and a chessboard backdrop.",
+      buttonText: "Launch Chess Clock",
+      url: "./chess-clock/"
     }
   ]
 };
