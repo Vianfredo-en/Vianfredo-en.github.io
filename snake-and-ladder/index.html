@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:," />
+  <title>Snakes and Ladders</title>
+  <style>
+    :root {
+      --bg: #f4f1ea;
+      --board-border: #3d2c1e;
+      --tile-a: #fffdf7;
+      --tile-b: #e6dec8;
+      --p1: #e63946;
+      --p2: #457b9d;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 20px;
+      background: var(--bg);
+      color: #222;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 24px;
+    }
+    .board-wrap {
+      position: relative;
+      width: min(92vw, 600px);
+      aspect-ratio: 1;
+      border: 8px solid var(--board-border);
+      border-radius: 8px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.18);
+      background: var(--tile-a);
+      overflow: hidden;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      grid-template-rows: repeat(10, 1fr);
+      width: 100%;
+      height: 100%;
+    }
+    .cell {
+      border: 1px solid rgba(0,0,0,0.08);
+      padding: 3px 5px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #555;
+      position: relative;
+    }
+    .cell.alt { background: var(--tile-b); }
+    svg.overlay {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    .token {
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2.5px solid #fff;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.45);
+      transform: translate(-50%, -50%);
+      transition: left 0.28s ease, top 0.28s ease;
+      z-index: 10;
+    }
+    .panel {
+      width: min(92vw, 300px);
+      background: #fff;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    h1 { margin: 0; font-size: 20px; }
+    .player-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 2px solid transparent;
+      background: #f8f9fa;
+    }
+    .player-card.active { border-color: #222; background: #fffbe6; }
+    .dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      display: inline-block;
+      margin-right: 8px;
+    }
+    button {
+      padding: 12px;
+      font-size: 16px;
+      font-weight: 700;
+      border: none;
+      border-radius: 8px;
+      background: #2b2d42;
+      color: #fff;
+      cursor: pointer;
+    }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .dice {
+      font-size: 32px;
+      font-weight: 800;
+      text-align: center;
+      padding: 10px;
+      background: #f1f3f5;
+      border-radius: 8px;
+    }
+    .log {
+      font-size: 13px;
+      color: #444;
+      max-height: 180px;
+      overflow-y: auto;
+      border-top: 1px solid #eee;
+      padding-top: 8px;
+      line-height: 1.45;
+    }
+    @media (max-width: 700px) {
+      body { align-items: start; padding: 12px; gap: 12px; }
+      .board-wrap { width: calc(100vw - 24px); border-width: 5px; }
+      .panel { width: calc(100vw - 24px); }
+    }
+  </style>
+</head>
+<body>
+  <div class="board-wrap" id="boardWrap">
+    <div class="grid" id="grid"></div>
+    <svg class="overlay" id="overlay" viewBox="0 0 1000 1000"></svg>
+  </div>
+
+  <div class="panel">
+    <h1>Snakes &amp; Ladders</h1>
+    <div id="playersUI"></div>
+    <div class="dice" id="diceDisplay">🎲 -</div>
+    <button id="rollBtn">Roll Dice</button>
+    <button id="resetBtn" style="background:#6c757d;font-size:13px;padding:8px;">Reset Game</button>
+    <div class="log" id="log"></div>
+  </div>
+
+  <script>
+    const CONFIG = {
+      board: {
+        rows: 10,
+        columns: 10,
+        startSquare: 1,
+        winSquare: 100,
+        ladders: { 2:38, 7:14, 8:31, 15:26, 21:42, 28:84, 36:44, 51:67, 71:91, 78:98, 87:94 },
+        snakes: [
+          { id: "s1", head: 16, tail: 6, path: [16, 6] },
+          { id: "s2", head: 46, tail: 25, path: [46, 35, 25] },
+          { id: "s3", head: 49, tail: 11, path: [49, 32, 29, 11] },
+          { id: "s4", head: 62, tail: 19, path: [62, 59, 42, 39, 22, 19] },
+          { id: "s5", head: 64, tail: 60, path: [64, 60] },
+          { id: "s6", head: 74, tail: 53, path: [74, 67, 53] },
+          { id: "s7", head: 89, tail: 68, path: [89, 72, 68] },
+          { id: "s8", head: 92, tail: 88, path: [92, 88] },
+          { id: "s9", head: 95, tail: 75, path: [95, 86, 75] },
+          { id: "s10", head: 99, tail: 80, path: [99, 82, 80] }
+        ]
+      },
+      rules: { diceSides: 6, requireExactRollToWin: true, extraTurnOnSix: true, maxConsecutiveSixes: 3 },
+      players: [
+        { id: "p1", name: "Player 1", color: "#e63946", position: 1, consecutiveSixes: 0 },
+        { id: "p2", name: "Player 2", color: "#457b9d", position: 1, consecutiveSixes: 0 }
+      ]
+    };
+
+    let state = {};
+    const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+    function squareToCoords(sq, scale = 1000) {
+      const idx = sq - 1;
+      const rowFromBottom = Math.floor(idx / 10);
+      const colInRow = idx % 10;
+      const col = rowFromBottom % 2 === 0 ? colInRow : 9 - colInRow;
+      const row = 9 - rowFromBottom;
+      const step = scale / 10;
+      return { x: (col + 0.5) * step, y: (row + 0.5) * step };
+    }
+
+    function buildBoard() {
+      const grid = document.getElementById("grid");
+      grid.innerHTML = "";
+      for (let r = 0; r < 10; r++) {
+        const rowFromBottom = 9 - r;
+        for (let c = 0; c < 10; c++) {
+          const col = rowFromBottom % 2 === 0 ? c : 9 - c;
+          const sq = rowFromBottom * 10 + col + 1;
+          const cell = document.createElement("div");
+          cell.className = "cell" + ((r + c) % 2 ? " alt" : "");
+          cell.textContent = sq;
+          grid.appendChild(cell);
+        }
+      }
+      drawEntities();
+    }
+
+    function drawEntities() {
+      const svg = document.getElementById("overlay");
+      let html = "";
+
+      for (const [from, to] of Object.entries(CONFIG.board.ladders)) {
+        const a = squareToCoords(+from), b = squareToCoords(+to);
+        const dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy);
+        const nx = (-dy / len) * 14, ny = (dx / len) * 14;
+        html += `<line x1="${a.x+nx}" y1="${a.y+ny}" x2="${b.x+nx}" y2="${b.y+ny}" stroke="#8d5524" stroke-width="6" stroke-linecap="round"/>`;
+        html += `<line x1="${a.x-nx}" y1="${a.y-ny}" x2="${b.x-nx}" y2="${b.y-ny}" stroke="#8d5524" stroke-width="6" stroke-linecap="round"/>`;
+        const steps = Math.floor(len / 32);
+        for (let i = 1; i < steps; i++) {
+          const t = i / steps;
+          const rx = a.x + dx * t, ry = a.y + dy * t;
+          html += `<line x1="${rx+nx}" y1="${ry+ny}" x2="${rx-nx}" y2="${ry-ny}" stroke="#c68642" stroke-width="4"/>`;
+        }
+      }
+
+      const palette = ["#2a9d8f", "#588157", "#d97706", "#7b2cbf", "#b5179e"];
+      CONFIG.board.snakes.forEach((snake, idx) => {
+        const pts = snake.path.map(sq => squareToCoords(sq));
+        const color = palette[idx % palette.length];
+        let d = `M ${pts[0].x} ${pts[0].y}`;
+        for (let i = 0; i < pts.length - 1; i++) {
+          const p0 = pts[i], p1 = pts[i + 1];
+          const mx = (p0.x + p1.x) / 2, my = (p0.y + p1.y) / 2;
+          const wave = (i % 2 === 0 ? 1 : -1) * 28;
+          const dx = p1.x - p0.x, dy = p1.y - p0.y, len = Math.hypot(dx, dy) || 1;
+          const cx = mx + (-dy / len) * wave, cy = my + (dx / len) * wave;
+          d += ` Q ${cx} ${cy}, ${p1.x} ${p1.y}`;
+        }
+        const tail = pts[pts.length - 1], prev = pts[pts.length - 2];
+        const angle = Math.atan2(tail.y - prev.y, tail.x - prev.x);
+        const tipX = tail.x + Math.cos(angle) * 18, tipY = tail.y + Math.sin(angle) * 18;
+        const perpX = -Math.sin(angle) * 6, perpY = Math.cos(angle) * 6;
+
+        html += `<path d="${d}" fill="none" stroke="#1b1b1b" stroke-width="18" stroke-linecap="round"/>`;
+        html += `<path d="${d}" fill="none" stroke="${color}" stroke-width="14" stroke-linecap="round"/>`;
+        html += `<path d="${d}" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="4" stroke-dasharray="6 10" stroke-linecap="round"/>`;
+        html += `<polygon points="${tail.x+perpX},${tail.y+perpY} ${tail.x-perpX},${tail.y-perpY} ${tipX},${tipY}" fill="${color}" stroke="#1b1b1b" stroke-width="2"/>`;
+
+        const h = pts[0];
+        html += `<circle cx="${h.x}" cy="${h.y}" r="14" fill="${color}" stroke="#1b1b1b" stroke-width="2.5"/>`;
+        html += `<circle cx="${h.x-5}" cy="${h.y-4}" r="3" fill="#fff"/><circle cx="${h.x+5}" cy="${h.y-4}" r="3" fill="#fff"/>`;
+        html += `<circle cx="${h.x-5}" cy="${h.y-4}" r="1.5" fill="#000"/><circle cx="${h.x+5}" cy="${h.y-4}" r="1.5" fill="#000"/>`;
+      });
+
+      svg.innerHTML = html;
+    }
+
+    function initGame() {
+      state = {
+        players: JSON.parse(JSON.stringify(CONFIG.players)),
+        turn: 0,
+        busy: false,
+        winner: null
+      };
+      document.querySelectorAll(".token").forEach(el => el.remove());
+      state.players.forEach((player, index) => {
+        const token = document.createElement("div");
+        token.className = "token";
+        token.id = "tok-" + player.id;
+        token.style.background = player.color;
+        document.getElementById("boardWrap").appendChild(token);
+        positionToken(player, index);
+      });
+      document.getElementById("log").innerHTML = "";
+      document.getElementById("diceDisplay").textContent = "🎲 -";
+      document.getElementById("rollBtn").disabled = false;
+      logMsg("Game started! Player 1's turn.");
+      renderUI();
+    }
+
+    function positionToken(player, idx) {
+      const token = document.getElementById("tok-" + player.id);
+      const coords = squareToCoords(player.position, 100);
+      const offset = idx === 0 ? -1.4 : 1.4;
+      token.style.left = (coords.x + offset) + "%";
+      token.style.top = (coords.y + offset) + "%";
+    }
+
+    function renderUI() {
+      const ui = document.getElementById("playersUI");
+      ui.innerHTML = state.players.map((player, index) => `
+        <div class="player-card ${index === state.turn && !state.winner ? "active" : ""}">
+          <span><i class="dot" style="background:${player.color}"></i><strong>${player.name}</strong></span>
+          <span>Sq ${player.position}</span>
+        </div>
+      `).join("");
+    }
+
+    function logMsg(message) {
+      const log = document.getElementById("log");
+      log.innerHTML = `<div>• ${message}</div>` + log.innerHTML;
+    }
+
+    async function movePlayer(player, playerIndex, from, to) {
+      const direction = to >= from ? 1 : -1;
+      for (let square = from + direction; direction > 0 ? square <= to : square >= to; square += direction) {
+        player.position = square;
+        positionToken(player, playerIndex);
+        await sleep(180);
+      }
+    }
+
+    async function takeTurn() {
+      if (state.busy || state.winner) return;
+      state.busy = true;
+      document.getElementById("rollBtn").disabled = true;
+
+      const playerIndex = state.turn;
+      const player = state.players[playerIndex];
+      const roll = Math.floor(Math.random() * CONFIG.rules.diceSides) + 1;
+      document.getElementById("diceDisplay").textContent = `🎲 ${roll}`;
+      logMsg(`${player.name} rolled ${roll}.`);
+
+      if (roll === 6) {
+        player.consecutiveSixes++;
+      } else {
+        player.consecutiveSixes = 0;
+      }
+
+      if (player.consecutiveSixes >= CONFIG.rules.maxConsecutiveSixes) {
+        logMsg(`${player.name} rolled three 6s and loses the turn.`);
+        player.consecutiveSixes = 0;
+        state.turn = 1 - state.turn;
+        renderUI();
+        state.busy = false;
+        document.getElementById("rollBtn").disabled = false;
+        return;
+      }
+
+      const destination = player.position + roll;
+      if (CONFIG.rules.requireExactRollToWin && destination > CONFIG.board.winSquare) {
+        logMsg(`${player.name} needs an exact roll to reach 100.`);
+      } else {
+        await movePlayer(player, playerIndex, player.position, destination);
+
+        const ladderDestination = CONFIG.board.ladders[player.position];
+        if (ladderDestination) {
+          logMsg(`${player.name} climbed a ladder to ${ladderDestination}!`);
+          await sleep(220);
+          await movePlayer(player, playerIndex, player.position, ladderDestination);
+        } else {
+          const snake = CONFIG.board.snakes.find(item => item.head === player.position);
+          if (snake) {
+            logMsg(`${player.name} slid down a snake to ${snake.tail}.`);
+            await sleep(220);
+            await movePlayer(player, playerIndex, player.position, snake.tail);
+          }
+        }
+      }
+
+      renderUI();
+
+      if (player.position === CONFIG.board.winSquare) {
+        state.winner = player.id;
+        logMsg(`${player.name} wins the game!`);
+        document.getElementById("rollBtn").textContent = "Game Over";
+        document.getElementById("diceDisplay").textContent = "🏆 100";
+        state.busy = false;
+        document.getElementById("rollBtn").disabled = true;
+        return;
+      }
+
+      if (CONFIG.rules.extraTurnOnSix && roll === 6) {
+        logMsg(`${player.name} gets another turn!`);
+      } else {
+        state.turn = 1 - state.turn;
+      }
+
+      renderUI();
+      state.busy = false;
+      document.getElementById("rollBtn").disabled = false;
+      document.getElementById("rollBtn").textContent = "Roll Dice";
+    }
+
+    document.getElementById("rollBtn").addEventListener("click", takeTurn);
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      document.getElementById("rollBtn").textContent = "Roll Dice";
+      initGame();
+    });
+
+    buildBoard();
+    initGame();
+  </script>
+</body>
+</html>
