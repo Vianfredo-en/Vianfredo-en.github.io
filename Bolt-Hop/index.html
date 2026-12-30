@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#dff1f4">
+  <title>Bolt Hop</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #dff1f4;
+      --ink: #17324d;
+      --sky: #bfe3ea;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        color-scheme: dark;
+        --bg: #10202f;
+        --ink: #e6f3f6;
+        --sky: #1b3348;
+      }
+    }
+
+    body {
+      box-sizing: border-box;
+      margin: 0;
+      min-height: 100vh;
+      padding: 24px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      background: var(--bg);
+      color: var(--ink);
+      font: 16px "Trebuchet MS", sans-serif;
+      text-align: center;
+    }
+
+    h1 { margin: 0 0 16px; }
+
+    canvas {
+      width: min(96vw, 800px);
+      background: var(--sky);
+      border: 3px solid var(--ink);
+      border-radius: 12px;
+      touch-action: none;
+    }
+
+    #pick { margin: 0 0 12px; }
+
+    button {
+      margin: 0 3px;
+      padding: 6px 18px;
+      border: 2px solid var(--ink);
+      border-radius: 8px;
+      background: transparent;
+      color: var(--ink);
+      font: inherit;
+      cursor: pointer;
+    }
+
+    button[aria-pressed="true"] {
+      background: var(--ink);
+      color: var(--bg);
+    }
+
+    #instructions { margin: 14px 0 0; }
+  </style>
+</head>
+<body>
+  <h1>Bolt Hop</h1>
+  <div id="pick" aria-label="Choose a game theme">
+    <button type="button" data-t="day" aria-pressed="true">Day</button>
+    <button type="button" data-t="night" aria-pressed="false">Night</button>
+    <button type="button" data-t="space" aria-pressed="false">Space</button>
+  </div>
+  <canvas id="c" width="800" height="250" aria-label="Bolt Hop game"></canvas>
+  <p id="instructions">Space, up arrow or tap to jump. Down arrow to duck.</p>
+
+  <script type="application/json" id="themes">
+  {
+    "day":   {"sky": "#bfe3ea", "ink": "#17324d", "orb": "#ffd23f", "stars": false, "gravity": 1900},
+    "night": {"sky": "#14213d", "ink": "#e6f3f6", "orb": "#f1f0d8", "stars": true,  "gravity": 1900},
+    "space": {"sky": "#1a0f33", "ink": "#d9ccff", "orb": "#e8743b", "stars": true,  "gravity": 1300}
+  }
+  </script>
+  <script>
+    const themes = JSON.parse(document.getElementById('themes').textContent);
+    let theme = themes.day;
+    const c = document.getElementById('c');
+    const x = c.getContext('2d');
+    const G = 210;
+    let bot, things, speed, score, best = 0, state = 'ready', gap, duck = false, last = 0;
+
+    function setTheme(name) {
+      theme = themes[name];
+      c.style.background = theme.sky;
+      for (const button of document.querySelectorAll('[data-t]')) {
+        button.setAttribute('aria-pressed', button.dataset.t === name);
+      }
+      reset();
+      state = 'ready';
+    }
+
+    try {
+      best = +localStorage.getItem('boltBest') || 0;
+    } catch (error) {
+      // Local storage may be unavailable; the game still works without saving a best score.
+    }
+
+    function reset() {
+      bot = { y: G, v: 0 };
+      things = [];
+      speed = 360;
+      score = 0;
+      gap = 300;
+    }
+
+    function jump() {
+      if (state !== 'run') {
+        reset();
+        state = 'run';
+        return;
+      }
+      if (bot.y >= G) bot.v = -650;
+    }
+
+    addEventListener('keydown', event => {
+      if (event.code === 'Space' || event.code === 'ArrowUp') {
+        event.preventDefault();
+        if (!event.repeat) jump();
+      }
+      if (event.code === 'ArrowDown') {
+        event.preventDefault();
+        duck = true;
+      }
+    });
+    addEventListener('keyup', event => {
+      if (event.code === 'ArrowDown') duck = false;
+    });
+    c.addEventListener('pointerdown', jump);
+
+    function box() {
+      const h = duck && bot.y >= G ? 24 : 46;
+      return { x: 60, y: bot.y - h, w: 34, h };
+    }
+
+    function update(dt) {
+      speed += 8 * dt;
+      score += dt * 10;
+      bot.v += (duck ? 3200 : theme.gravity) * dt;
+      bot.y = Math.min(G, bot.y + bot.v * dt);
+      if (bot.y === G) bot.v = 0;
+
+      gap -= speed * dt;
+      if (gap <= 0) {
+        const drone = score > 100 && Math.random() < 0.25;
+        things.push(drone
+          ? { x: 820, y: G - 52, w: 40, h: 20, drone }
+          : { x: 820, w: 22 + Math.random() * 26, h: 28 + Math.random() * 22 });
+        if (!drone) {
+          const obstacle = things[things.length - 1];
+          obstacle.y = G - obstacle.h;
+        }
+        gap = speed * (0.8 + Math.random() * 0.7);
+      }
+
+      const player = box();
+      for (const obstacle of things) {
+        obstacle.x -= speed * dt;
+        if (player.x < obstacle.x + obstacle.w - 4
+          && player.x + player.w > obstacle.x + 4
+          && player.y < obstacle.y + obstacle.h - 3
+          && player.y + player.h > obstacle.y + 3) {
+          state = 'over';
+          best = Math.max(best, Math.floor(score));
+          try {
+            localStorage.setItem('boltBest', best);
+          } catch (error) {
+            // Ignore storage failures; the current game and score remain available.
+          }
+        }
+      }
+      things = things.filter(obstacle => obstacle.x > -60);
+    }
+
+    function rect(color, left, top, width, height) {
+      x.fillStyle = color;
+      x.fillRect(left, top, width, height);
+    }
+
+    function draw() {
+      const ink = theme.ink;
+      x.clearRect(0, 0, 800, 250);
+      if (theme.stars) {
+        for (let i = 0; i < 40; i++) rect('#fff', (i * 137) % 800, (i * 71) % 180, 2, 2);
+      }
+      x.fillStyle = theme.orb;
+      x.beginPath();
+      x.arc(110, 55, 24, 0, 7);
+      x.fill();
+      rect(ink, 0, G, 800, 3);
+      for (let i = 0; i < 10; i++) rect(ink, (i * 90 - score * 30 % 90 + 90) % 900, G + 14, 24, 3);
+
+      const player = box();
+      rect('#f28c28', player.x, player.y, player.w, player.h - 8);
+      rect('#fff', player.x + 18, player.y + 5, 12, 9);
+      rect('#17324d', player.x + 24, player.y + 7, 4, 5);
+      const step = bot.y < G ? 0 : Math.floor(score) % 2 * 4;
+      rect(ink, player.x + 5, player.y + player.h - 8, 8, 8 - step);
+      rect(ink, player.x + 21, player.y + player.h - 8, 8, 4 + step);
+
+      for (const obstacle of things) {
+        if (obstacle.drone) {
+          rect('#8e5bd9', obstacle.x, obstacle.y + 6, obstacle.w, 14);
+          rect(ink, obstacle.x - 4, obstacle.y, 48, 3);
+        } else {
+          rect('#2f8f83', obstacle.x, obstacle.y, obstacle.w, obstacle.h);
+          x.strokeStyle = ink;
+          x.strokeRect(obstacle.x + 3, obstacle.y + 3, obstacle.w - 6, obstacle.h - 6);
+        }
+      }
+
+      x.fillStyle = ink;
+      x.font = 'bold 18px "Trebuchet MS", sans-serif';
+      x.textAlign = 'right';
+      x.fillText('Score ' + Math.floor(score) + '   Best ' + best, 785, 28);
+      if (state !== 'run') {
+        x.textAlign = 'center';
+        x.fillText(state === 'over' ? 'Bonk! Press Space or tap to retry' : 'Press Space or tap to start', 400, 100);
+      }
+    }
+
+    function loop(now) {
+      const dt = Math.min((now - last) / 1000, 0.033);
+      last = now;
+      if (state === 'run') update(dt);
+      draw();
+      requestAnimationFrame(loop);
+    }
+
+    for (const button of document.querySelectorAll('[data-t]')) {
+      button.onclick = () => {
+        setTheme(button.dataset.t);
+        button.blur();
+      };
+    }
+    setTheme('day');
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
