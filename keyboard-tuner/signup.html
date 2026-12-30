@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Studio Sign Up</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="./wallpaper.css" />
+  <style>
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; color: #fff; font-family: system-ui,sans-serif; }
+    main { width: min(460px,calc(100% - 32px)); padding: 24px; border: 1px solid #2b334a; border-radius: 12px; background: #161b29; }
+    label { display: block; margin: 16px 0 6px; }
+    input, select, button { width: 100%; padding: 11px; border: 1px solid #3c4766; border-radius: 8px; }
+    input, select { background: #0c0f18; color: white; }
+    button { margin-top: 20px; background: #4f7df3; color: #fff; font-weight: 700; cursor: pointer; }
+    .note { color: #9aa4bf; }
+    #message { min-height: 1.5em; }
+  </style>
+</head>
+<body class="theme-piano">
+  <main>
+    <a href="./index.html">← Studio home</a>
+    <h1>Studio profile</h1>
+    <p class="note">Your profile is saved in this browser. The password is only validated and is not stored; this page does not create an authentication account.</p>
+    <form id="profile-form"></form>
+    <p id="message" class="note" aria-live="polite"></p>
+  </main>
+  <script src="./wallpaper.js"></script>
+  <script>
+    const profileSchema = [
+      { name: "fullName", label: "Full Name", type: "text", minLength: 2, required: true, autocomplete: "name" },
+      { name: "email", label: "Email", type: "email", required: true, autocomplete: "email" },
+      { name: "instrument", label: "Primary Instrument", type: "select", required: true, options: ["Piano", "Guitar", "Strings", "Vocals"] },
+      { name: "password", label: "Password", type: "password", minLength: 8, required: true, autocomplete: "new-password" }
+    ];
+    const instrumentThemes = {
+      Piano: "theme-piano",
+      Guitar: "theme-guitar",
+      Strings: "theme-strings",
+      Vocals: "theme-strings"
+    };
+    const form = document.getElementById("profile-form");
+    const message = document.getElementById("message");
+
+    for (const field of profileSchema) {
+      const label = document.createElement("label");
+      label.htmlFor = field.name;
+      label.textContent = field.label;
+      let input;
+      if (field.type === "select") {
+        input = document.createElement("select");
+        const prompt = document.createElement("option");
+        prompt.value = "";
+        prompt.textContent = "Choose an instrument";
+        prompt.disabled = true;
+        prompt.selected = true;
+        input.append(prompt);
+        for (const value of field.options) {
+          const option = document.createElement("option");
+          option.value = value;
+          option.textContent = value;
+          input.append(option);
+        }
+      } else {
+        input = document.createElement("input");
+        input.type = field.type;
+        if (field.minLength) input.minLength = field.minLength;
+        if (field.autocomplete) input.autocomplete = field.autocomplete;
+      }
+      input.id = field.name;
+      input.name = field.name;
+      input.required = field.required;
+      form.append(label, input);
+    }
+
+    try {
+      const current = JSON.parse(localStorage.getItem("studioUserProfile") || "null");
+      if (current && typeof current === "object") {
+        for (const name of ["fullName", "email", "instrument"]) {
+          const input = form.elements.namedItem(name);
+          if (typeof current[name] === "string") input.value = current[name];
+        }
+      }
+    } catch (error) {
+      message.textContent = `Could not read the saved profile: ${error.message}`;
+    }
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (!form.reportValidity()) return;
+      const values = Object.fromEntries(new FormData(form));
+      const profile = {
+        fullName: values.fullName.trim(),
+        email: values.email.trim(),
+        instrument: values.instrument
+      };
+      if (profile.fullName.length < 2 || !instrumentThemes[profile.instrument]) {
+        message.textContent = "Enter a valid name and choose an instrument.";
+        return;
+      }
+      try {
+        localStorage.setItem("studioUserProfile", JSON.stringify(profile));
+        localStorage.setItem("instrumentWallpaper", instrumentThemes[profile.instrument]);
+        message.textContent = "Profile and instrument theme saved locally.";
+      } catch (error) {
+        message.textContent = `Could not save your profile: ${error.message}`;
+      }
+    });
+  </script>
+</body>
+</html>

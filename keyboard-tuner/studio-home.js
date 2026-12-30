@@ -1,0 +1,89 @@
+const studioPortalConfig = {
+  heroTitle: "Select an Audio AI Model",
+  heroSubtitle: "Real-time pitch detection, custom 12-note calibration, and local voice recognition.",
+  models: [
+    {
+      id: "piano-pitch-classifier",
+      icon: "🎹",
+      title: "Model 3 — Full 12-Note Piano Classifier",
+      badge: "Live",
+      badgeClass: "badge-live",
+      description: "Full piano pitch-class model with raw RMS gating, smoothed probabilities, and local recording.",
+      buttonText: "Launch Model 3",
+      url: "./model3.html"
+    },
+    {
+      id: "model-2-classifier",
+      icon: "🎼",
+      title: "Model 2 — 10-Note Classifier",
+      badge: "Live",
+      badgeClass: "badge-live",
+      description: "The smaller ten-note classifier with its matching local model weights.",
+      buttonText: "Launch Model 2",
+      url: "./model2.html"
+    },
+    {
+      id: "calibration-manager",
+      icon: "🎚️",
+      title: "12-Note Calibration & Themes",
+      badge: "Browser",
+      badgeClass: "badge-beta",
+      description: "Record compact C-through-B reference fingerprints and choose piano, guitar, or sheet-music themes.",
+      buttonText: "Manage Samples",
+      url: "./calibration.html"
+    },
+    {
+      id: "voice-verifier",
+      icon: "🎙️",
+      title: "Noise-Canceling Voice Filter & Verification",
+      badge: "Python Tool",
+      badgeClass: "badge-local",
+      description: "Local SpeechBrain voice verification, noise reduction, and optional Faster-Whisper transcription.",
+      buttonText: "Open Voice Setup",
+      url: "./voice-setup.html"
+    }
+  ]
+};
+
+document.getElementById("hero-title").textContent = studioPortalConfig.heroTitle;
+document.getElementById("hero-subtitle").textContent = studioPortalConfig.heroSubtitle;
+
+const container = document.getElementById("models-container");
+for (const model of studioPortalConfig.models) {
+  const card = document.createElement("article");
+  card.className = "model-card";
+
+  const content = document.createElement("div");
+  const top = document.createElement("div");
+  top.className = "card-top";
+  const icon = document.createElement("span");
+  icon.className = "card-icon";
+  icon.textContent = model.icon;
+  const badge = document.createElement("span");
+  badge.className = `badge ${model.badgeClass}`;
+  badge.textContent = model.badge;
+  top.append(icon, badge);
+
+  const title = document.createElement("h2");
+  title.textContent = model.title;
+  const description = document.createElement("p");
+  description.textContent = model.description;
+  content.append(top, title, description);
+
+  const link = document.createElement("a");
+  link.className = "launch-btn";
+  link.href = model.url;
+  link.textContent = `${model.buttonText} →`;
+  card.append(content, link);
+  container.appendChild(card);
+}
+
+try {
+  const savedUser = JSON.parse(localStorage.getItem("studioUserProfile") || "null");
+  if (savedUser?.fullName) {
+    document.getElementById("user-greeting").textContent = `Welcome, ${savedUser.fullName}`;
+    document.getElementById("auth-link").textContent = "Profile";
+  }
+} catch (error) {
+  console.warn("Could not read the saved studio profile", error);
+}

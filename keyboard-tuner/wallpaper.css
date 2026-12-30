@@ -1,0 +1,62 @@
+body {
+  background-color: #0c0f18;
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+  transition: background-image 0.3s ease;
+}
+
+body.theme-piano {
+  background-image:
+    linear-gradient(rgba(12, 15, 24, 0.82), rgba(12, 15, 24, 0.82)),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='280' height='200' viewBox='0 0 280 200'%3E%3Crect width='280' height='200' fill='%23181c28'/%3E%3Cg stroke='%23333b52' stroke-width='2' fill='%23232838'%3E%3Cpath d='M0 0h40v200H0zm40 0h40v200H40zm40 0h40v200H80zm40 0h40v200h-40zm40 0h40v200h-40zm40 0h40v200h-40zm40 0h40v200h-40z'/%3E%3C/g%3E%3Cg fill='%230b0d14'%3E%3Crect x='26' width='26' height='120' rx='3'/%3E%3Crect x='68' width='26' height='120' rx='3'/%3E%3Crect x='146' width='26' height='120' rx='3'/%3E%3Crect x='188' width='26' height='120' rx='3'/%3E%3Crect x='230' width='26' height='120' rx='3'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 280px 200px;
+  background-repeat: repeat;
+}
+
+body.theme-guitar {
+  background-image:
+    linear-gradient(rgba(12, 15, 24, 0.82), rgba(12, 15, 24, 0.82)),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240'%3E%3Crect width='240' height='240' fill='%231d1612'/%3E%3Cline x1='0' y1='60' x2='240' y2='60' stroke='%234a392d' stroke-width='3'/%3E%3Cline x1='0' y1='180' x2='240' y2='180' stroke='%234a392d' stroke-width='3'/%3E%3Ccircle cx='120' cy='120' r='6' fill='%235c4738'/%3E%3Cg stroke='%238c735b' opacity='.45'%3E%3Cline x1='30' y1='0' x2='30' y2='240' stroke-width='3.5'/%3E%3Cline x1='66' y1='0' x2='66' y2='240' stroke-width='3'/%3E%3Cline x1='102' y1='0' x2='102' y2='240' stroke-width='2.5'/%3E%3Cline x1='138' y1='0' x2='138' y2='240' stroke-width='2'/%3E%3Cline x1='174' y1='0' x2='174' y2='240' stroke-width='1.5'/%3E%3Cline x1='210' y1='0' x2='210' y2='240' stroke-width='1'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 240px 240px;
+  background-repeat: repeat;
+}
+
+body.theme-strings {
+  background-image:
+    linear-gradient(rgba(12, 15, 24, 0.82), rgba(12, 15, 24, 0.82)),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='140' viewBox='0 0 200 140'%3E%3Crect width='200' height='140' fill='%23121824'/%3E%3Cg stroke='%233b4d6b' stroke-width='1.5'%3E%3Cpath d='M0 30h200M0 45h200M0 60h200M0 75h200M0 90h200'/%3E%3C/g%3E%3Cellipse cx='65' cy='67' rx='9' ry='6' transform='rotate(-20 65 67)' fill='%234f678f'/%3E%3Cline x1='73' y1='67' x2='73' y2='22' stroke='%234f678f' stroke-width='2.5'/%3E%3Cellipse cx='145' cy='52' rx='9' ry='6' transform='rotate(-20 145 52)' fill='%234f678f'/%3E%3Cline x1='153' y1='52' x2='153' y2='10' stroke='%234f678f' stroke-width='2.5'/%3E%3C/svg%3E");
+  background-size: 200px 140px;
+  background-repeat: repeat;
+}
+
+.wallpaper-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  background: rgba(20, 24, 36, 0.85);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.wallpaper-bar button {
+  background: #252b3d;
+  color: #fff;
+  border: 1px solid #3c4561;
+  padding: 6px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.wallpaper-bar button:hover,
+.wallpaper-bar button[aria-pressed="true"] {
+  background: #36405c;
+}
+
+@media (max-width: 520px) {
+  .wallpaper-bar {
+    flex-wrap: wrap;
+    padding: 10px;
+  }
+}

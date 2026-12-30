@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI Audio &amp; Pitch Studio</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="./wallpaper.css" />
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; color: #fff; font-family: system-ui, -apple-system, sans-serif; }
+    header { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 16px 32px; background: rgba(18,22,34,.9); border-bottom: 1px solid #262e45; }
+    .brand { font-size: 1.15rem; font-weight: 700; }
+    .nav-actions { display: flex; align-items: center; gap: 12px; }
+    .user-greeting { color: #9aa4bf; font-size: .9rem; }
+    .btn-outline { padding: 8px 14px; border: 1px solid #3c4766; border-radius: 8px; color: #fff; text-decoration: none; font-size: .88rem; font-weight: 600; }
+    .btn-outline:hover { background: #252d42; }
+    .hero { max-width: 960px; margin: 48px auto 32px; padding: 0 24px; text-align: center; }
+    .hero h1 { margin: 0 0 12px; font-size: 2.2rem; }
+    .hero p { max-width: 600px; margin: 0 auto; color: #a3adc7; font-size: 1.05rem; line-height: 1.5; }
+    .models-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(280px,1fr)); gap: 20px; max-width: 960px; margin: 0 auto 60px; padding: 0 24px; }
+    .model-card { display: flex; flex-direction: column; justify-content: space-between; padding: 24px; border: 1px solid #2b334a; border-radius: 12px; background: #161b29; transition: transform .2s,border-color .2s; }
+    .model-card:hover { transform: translateY(-3px); border-color: #5c8df6; }
+    .card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .card-icon { font-size: 1.8rem; }
+    .badge { padding: 4px 10px; border-radius: 999px; font-size: .75rem; font-weight: 700; text-transform: uppercase; }
+    .badge-live { background: rgba(46,204,113,.18); color: #58e68c; }
+    .badge-beta { background: rgba(92,141,246,.18); color: #7aa7ff; }
+    .badge-local { background: rgba(241,196,15,.18); color: #f5d142; }
+    .model-card h2 { margin: 0 0 8px; font-size: 1.25rem; }
+    .model-card p { margin: 0 0 20px; color: #9aa4bf; font-size: .92rem; line-height: 1.45; }
+    .launch-btn { display: block; padding: 11px 16px; border-radius: 8px; background: #4f7df3; color: #fff; text-align: center; text-decoration: none; font-weight: 600; }
+    .launch-btn:hover { background: #3d6be0; }
+    @media (max-width: 560px) { header { align-items: flex-start; padding: 14px 16px; } .nav-actions { flex-direction: column; align-items: flex-end; gap: 8px; } .hero { margin-top: 32px; } }
+  </style>
+</head>
+<body class="theme-piano">
+  <nav class="wallpaper-bar" aria-label="Instrument wallpaper">
+    <span>Background:</span>
+    <button type="button" data-wallpaper="theme-piano" aria-pressed="true">Piano</button>
+    <button type="button" data-wallpaper="theme-guitar" aria-pressed="false">Guitar</button>
+    <button type="button" data-wallpaper="theme-strings" aria-pressed="false">Sheet music</button>
+  </nav>
+  <header>
+    <div class="brand">🎛️ AI Audio &amp; Pitch Studio</div>
+    <div class="nav-actions">
+      <span id="user-greeting" class="user-greeting"></span>
+      <a href="./signup.html" id="auth-link" class="btn-outline">Sign Up</a>
+    </div>
+  </header>
+  <section class="hero">
+    <h1 id="hero-title">Select an Audio AI Model</h1>
+    <p id="hero-subtitle">Real-time pitch detection, custom 12-note calibration, and local voice recognition.</p>
+  </section>
+  <main id="models-container" class="models-grid"></main>
+  <script src="./wallpaper.js"></script>
+  <script src="./studio-home.js"></script>
+</body>
+</html>
