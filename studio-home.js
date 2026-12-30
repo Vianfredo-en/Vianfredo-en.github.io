@@ -100,7 +100,7 @@ const studioPortalConfig = {
       badgeClass: "badge-beta",
       description: "A friendly two-player game with scores, move tracking, and responsive play.",
       buttonText: "Play Tic Tac Toe",
-      url: "https://vianfredo-en.github.io/tic-tac-toe/"
+      url: "./tic-tac-toe/"
     }
   ]
 };
