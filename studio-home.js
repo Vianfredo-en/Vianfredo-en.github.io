@@ -143,6 +143,10 @@ for (const model of studioPortalConfig.models) {
   const link = document.createElement("a");
   link.className = "launch-btn";
   link.href = model.url;
+  if (model.id === "four-in-a-row") {
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+  }
   link.textContent = `${model.buttonText} →`;
   card.append(content, link);
   container.appendChild(card);
