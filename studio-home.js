@@ -83,6 +83,16 @@ const studioPortalConfig = {
       url: "./Snake-and-lader/"
     },
     {
+      id: "math-battle",
+      icon: "➗",
+      title: "Math Battle",
+      badge: "Fast Practice",
+      badgeClass: "badge-live",
+      description: "Race the clock with addition, subtraction, multiplication, and exact division.",
+      buttonText: "Play Math Battle",
+      url: "./Math-Battle/"
+    },
+    {
       id: "modern-chess",
       icon: "♞",
       title: "Modern Chess — Two Player",

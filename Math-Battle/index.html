@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0066CC">
+  <title>Math Battle</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --primary: #0066CC;
+      --accent: #FFCC00;
+      --ink: #14213d;
+      --muted: #667085;
+      --line: #dfe7f1;
+      --surface: #ffffff;
+      --soft: #eef5fc;
+      font-family: Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 15% 15%, rgba(0,102,204,.10), transparent 28rem),
+        radial-gradient(circle at 85% 80%, rgba(255,204,0,.16), transparent 24rem),
+        #f7f9fc;
+    }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 22px 24px 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; }
+    .brand-mark {
+      display: grid;
+      width: 42px;
+      height: 42px;
+      place-items: center;
+      border-radius: 12px;
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 8px 20px rgba(0,102,204,.22);
+      font-size: 1.25rem;
+    }
+    .back-link {
+      color: var(--muted);
+      font-size: .9rem;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .back-link:hover { color: var(--primary); }
+    main {
+      width: min(1080px, calc(100% - 32px));
+      margin: 18px auto 40px;
+    }
+    .screen { display: none; }
+    .screen.active { display: block; }
+    .menu-screen { max-width: 760px; margin: 26px auto 0; text-align: center; }
+    .menu-screen h1 { margin: 8px 0 10px; font-size: clamp(2.4rem, 8vw, 4.5rem); letter-spacing: -.05em; }
+    .subtitle { max-width: 600px; margin: 0 auto 28px; color: var(--muted); line-height: 1.55; }
+    .mode-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .mode-card {
+      position: relative;
+      min-height: 150px;
+      padding: 18px 12px 14px;
+      border: 2px solid var(--line);
+      border-radius: 18px;
+      background: var(--surface);
+      color: var(--ink);
+      transition: transform .16s, border-color .16s, box-shadow .16s;
+    }
+    .mode-card:hover { transform: translateY(-3px); border-color: #a9c9e8; }
+    .mode-card.selected {
+      border-color: var(--primary);
+      box-shadow: 0 12px 28px rgba(0,102,204,.15);
+    }
+    .mode-icon { display: block; margin-bottom: 9px; color: var(--primary); font-size: 2.2rem; font-weight: 800; }
+    .mode-name { display: block; margin-bottom: 7px; font-weight: 800; }
+    .mode-meta { display: block; color: var(--muted); font-size: .76rem; line-height: 1.45; }
+    .start-button, .again-button {
+      min-width: 230px;
+      margin-top: 22px;
+      padding: 15px 22px;
+      border: 0;
+      border-radius: 12px;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 800;
+      box-shadow: 0 10px 24px rgba(0,102,204,.22);
+    }
+    .start-button:hover, .again-button:hover { filter: brightness(.94); }
+    .game-layout {
+      display: grid;
+      grid-template-columns: 220px minmax(0, 1fr);
+      gap: 18px;
+    }
+    .side-panel, .battle-card, .result-card {
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: var(--surface);
+      box-shadow: 0 14px 34px rgba(31,48,71,.08);
+    }
+    .side-panel { padding: 18px; }
+    .panel-label { color: var(--muted); font-size: .68rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+    .stat { padding: 14px 0; border-bottom: 1px solid #edf1f6; }
+    .stat:last-child { border-bottom: 0; }
+    .stat-value { display: block; margin-top: 4px; font-size: 1.55rem; font-weight: 850; }
+    .timer-value.danger { color: #d92d20; }
+    .streak-track { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin-top: 8px; }
+    .streak-dot { height: 7px; border-radius: 999px; background: #e4eaf1; }
+    .streak-dot.filled { background: var(--accent); }
+    .battle-card {
+      min-height: 520px;
+      padding: clamp(20px, 5vw, 48px);
+      text-align: center;
+    }
+    .progress-row { display: flex; align-items: center; justify-content: space-between; color: var(--muted); font-size: .82rem; }
+    .progress-bar { height: 8px; margin-top: 10px; overflow: hidden; border-radius: 999px; background: #edf1f6; }
+    .progress-fill { width: 0; height: 100%; border-radius: inherit; background: var(--primary); transition: width .25s; }
+    .question {
+      min-height: 190px;
+      display: grid;
+      place-items: center;
+      margin: 20px 0 6px;
+      font-size: clamp(3.2rem, 11vw, 6.5rem);
+      font-weight: 850;
+      letter-spacing: -.04em;
+    }
+    .answer-form { display: flex; max-width: 430px; margin: 0 auto; gap: 9px; }
+    .answer-input {
+      min-width: 0;
+      width: 100%;
+      height: 62px;
+      padding: 0 18px;
+      border: 2px solid var(--line);
+      border-radius: 12px;
+      color: var(--ink);
+      background: #fff;
+      font-size: 1.35rem;
+      font-weight: 800;
+      text-align: center;
+      outline: none;
+    }
+    .answer-input:focus { border-color: var(--primary); box-shadow: 0 0 0 4px rgba(0,102,204,.10); }
+    .submit-button {
+      flex: 0 0 112px;
+      border: 0;
+      border-radius: 12px;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 800;
+    }
+    .feedback { min-height: 48px; display: grid; place-items: center; margin-top: 14px; font-weight: 800; }
+    .feedback.correct { color: #17803d; }
+    .feedback.wrong { color: #d92d20; }
+    .feedback.bonus { color: #a56a00; }
+    .result-card { max-width: 620px; margin: 20px auto 0; padding: 38px; text-align: center; }
+    .result-card h1 { margin: 8px 0 5px; font-size: clamp(2.2rem, 8vw, 4rem); }
+    .result-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 24px 0 4px; }
+    .result-stat { padding: 16px 8px; border-radius: 14px; background: var(--soft); }
+    .result-stat strong { display: block; font-size: 1.7rem; }
+    .result-stat span { color: var(--muted); font-size: .78rem; }
+    :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+    @media (max-width: 760px) {
+      .topbar { padding-inline: 16px; }
+      main { width: min(100% - 20px, 1080px); }
+      .mode-grid { grid-template-columns: repeat(2, 1fr); }
+      .game-layout { grid-template-columns: 1fr; }
+      .side-panel { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+      .stat { padding: 8px 4px; border: 0; text-align: center; }
+      .stat-value { font-size: 1.15rem; }
+      .streak-panel { grid-column: span 2; }
+      .streak-track { max-width: 180px; margin-inline: auto; }
+      .battle-card { min-height: 430px; }
+    }
+    @media (max-width: 430px) {
+      .brand { font-size: .92rem; }
+      .brand-mark { width: 36px; height: 36px; }
+      .menu-screen { margin-top: 12px; }
+      .mode-card { min-height: 140px; }
+      .side-panel { grid-template-columns: repeat(3, 1fr); }
+      .streak-panel { grid-column: 1 / -1; }
+      .answer-form { gap: 7px; }
+      .answer-input { height: 58px; }
+      .submit-button { flex-basis: 92px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">÷</span><span>Math Battle</span></div>
+    <a class="back-link" href="../">← Home</a>
+  </header>
+
+  <main>
+    <section class="screen active" id="menu-screen" aria-labelledby="menu-title">
+      <div class="menu-screen">
+        <h1 id="menu-title">Math Battle</h1>
+        <p class="subtitle">Choose an operation, answer as many questions as you can, and build a streak for bonus points.</p>
+        <div class="mode-grid" id="mode-grid" aria-label="Choose a game mode"></div>
+        <button class="start-button" id="start-button" type="button">Start battle</button>
+      </div>
+    </section>
+
+    <section class="screen" id="game-screen" aria-label="Math battle">
+      <div class="game-layout">
+        <aside class="side-panel" aria-label="Game statistics">
+          <div class="stat"><span class="panel-label">Time</span><strong class="stat-value timer-value" id="timer">60</strong></div>
+          <div class="stat"><span class="panel-label">Score</span><strong class="stat-value" id="score">0</strong></div>
+          <div class="stat"><span class="panel-label">Correct</span><strong class="stat-value" id="correct">0</strong></div>
+          <div class="stat streak-panel"><span class="panel-label">Streak <span id="streak-count">0</span>/5</span><div class="streak-track" id="streak-track" aria-label="Streak progress"></div></div>
+        </aside>
+        <div class="battle-card">
+          <div class="progress-row"><span id="mode-label">Addition</span><span id="question-count">Question 1 / 20</span></div>
+          <div class="progress-bar" aria-hidden="true"><div class="progress-fill" id="progress-fill"></div></div>
+          <div class="question" id="question" aria-live="polite">0 + 0</div>
+          <form class="answer-form" id="answer-form">
+            <input class="answer-input" id="answer-input" type="number" inputmode="numeric" autocomplete="off" aria-label="Your answer" required>
+            <button class="submit-button" type="submit">Answer</button>
+          </form>
+          <div class="feedback" id="feedback" role="status" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen" id="result-screen" aria-labelledby="result-title">
+      <div class="result-card">
+        <span class="panel-label">Battle complete</span>
+        <h1 id="result-title">Great work!</h1>
+        <div class="result-stats">
+          <div class="result-stat"><strong id="result-score">0</strong><span>Points</span></div>
+          <div class="result-stat"><strong id="result-correct">0</strong><span>Correct</span></div>
+          <div class="result-stat"><strong id="result-wrong">0</strong><span>Wrong</span></div>
+        </div>
+        <button class="again-button" id="again-button" type="button">Play again</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const MODES = [
+      { id: "addition", name: "Addition", operator: "+", displayOperator: "+", min: 0, max: 99, count: 20, time: 60, points: 10 },
+      { id: "subtraction", name: "Subtraction", operator: "-", displayOperator: "-", min: 0, max: 99, count: 20, time: 60, points: 10 },
+      { id: "multiplication", name: "Multiplication", operator: "*", displayOperator: "×", min: 0, max: 12, count: 20, time: 60, points: 15 },
+      { id: "division", name: "Division", operator: "/", displayOperator: "÷", min: 1, max: 12, count: 20, time: 60, points: 15 }
+    ];
+
+    const menuScreen = document.querySelector("#menu-screen");
+    const gameScreen = document.querySelector("#game-screen");
+    const resultScreen = document.querySelector("#result-screen");
+    const modeGrid = document.querySelector("#mode-grid");
+    const startButton = document.querySelector("#start-button");
+    const answerForm = document.querySelector("#answer-form");
+    const answerInput = document.querySelector("#answer-input");
+    const questionElement = document.querySelector("#question");
+    const feedbackElement = document.querySelector("#feedback");
+    const streakTrack = document.querySelector("#streak-track");
+
+    let selectedMode = MODES[0];
+    let currentQuestion = null;
+    let questionIndex = 0;
+    let correctCount = 0;
+    let wrongCount = 0;
+    let score = 0;
+    let streak = 0;
+    let timeLeft = 60;
+    let timerId = null;
+    let locked = false;
+
+    function randomInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function showScreen(screen) {
+      for (const item of [menuScreen, gameScreen, resultScreen]) item.classList.remove("active");
+      screen.classList.add("active");
+    }
+
+    function renderModes() {
+      modeGrid.replaceChildren();
+      for (const mode of MODES) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = `mode-card${mode.id === selectedMode.id ? " selected" : ""}`;
+        button.setAttribute("aria-pressed", mode.id === selectedMode.id ? "true" : "false");
+        button.innerHTML = `<span class="mode-icon">${mode.displayOperator}</span><span class="mode-name">${mode.name}</span><span class="mode-meta">${mode.count} questions<br>${mode.points} pts correct</span>`;
+        button.addEventListener("click", () => {
+          selectedMode = mode;
+          renderModes();
+        });
+        modeGrid.appendChild(button);
+      }
+    }
+
+    function makeQuestion() {
+      let left;
+      let right;
+      let answer;
+      if (selectedMode.id === "subtraction") {
+        left = randomInt(selectedMode.min, selectedMode.max);
+        right = randomInt(selectedMode.min, selectedMode.max);
+        if (right > left) [left, right] = [right, left];
+        answer = left - right;
+      } else if (selectedMode.id === "division") {
+        right = randomInt(selectedMode.min, selectedMode.max);
+        answer = randomInt(selectedMode.min, selectedMode.max);
+        left = right * answer;
+      } else {
+        left = randomInt(selectedMode.min, selectedMode.max);
+        right = randomInt(selectedMode.min, selectedMode.max);
+        answer = selectedMode.operator === "+" ? left + right : left * right;
+      }
+      currentQuestion = { left, right, answer };
+      questionElement.textContent = `${left} ${selectedMode.displayOperator} ${right}`;
+    }
+
+    function renderStreak() {
+      document.querySelector("#streak-count").textContent = streak;
+      streakTrack.replaceChildren();
+      for (let i = 0; i < 5; i += 1) {
+        const dot = document.createElement("span");
+        dot.className = `streak-dot${i < streak ? " filled" : ""}`;
+        streakTrack.appendChild(dot);
+      }
+    }
+
+    function updateStats() {
+      document.querySelector("#timer").textContent = timeLeft;
+      document.querySelector("#timer").classList.toggle("danger", timeLeft <= 10);
+      document.querySelector("#score").textContent = score;
+      document.querySelector("#correct").textContent = correctCount;
+      renderStreak();
+    }
+
+    function renderQuestion() {
+      makeQuestion();
+      document.querySelector("#mode-label").textContent = selectedMode.name;
+      document.querySelector("#question-count").textContent = `Question ${questionIndex + 1} / ${selectedMode.count}`;
+      document.querySelector("#progress-fill").style.width = `${(questionIndex / selectedMode.count) * 100}%`;
+      feedbackElement.textContent = "";
+      feedbackElement.className = "feedback";
+      answerInput.value = "";
+      answerInput.disabled = false;
+      answerForm.querySelector("button").disabled = false;
+      locked = false;
+      answerInput.focus();
+    }
+
+    function startGame() {
+      questionIndex = 0;
+      correctCount = 0;
+      wrongCount = 0;
+      score = 0;
+      streak = 0;
+      timeLeft = selectedMode.time;
+      showScreen(gameScreen);
+      updateStats();
+      renderQuestion();
+      if (timerId) clearInterval(timerId);
+      timerId = setInterval(() => {
+        timeLeft -= 1;
+        updateStats();
+        if (timeLeft <= 0) finishGame();
+      }, 1000);
+    }
+
+    function finishGame() {
+      if (timerId) clearInterval(timerId);
+      timerId = null;
+      answerInput.disabled = true;
+      document.querySelector("#result-score").textContent = score;
+      document.querySelector("#result-correct").textContent = correctCount;
+      document.querySelector("#result-wrong").textContent = wrongCount;
+      document.querySelector("#result-title").textContent = correctCount >= 15 ? "Math master!" : correctCount >= 8 ? "Great work!" : "Good effort!";
+      showScreen(resultScreen);
+    }
+
+    answerForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (locked) return;
+      const response = Number(answerInput.value);
+      if (answerInput.value.trim() === "") return;
+      locked = true;
+      answerInput.disabled = true;
+      answerForm.querySelector("button").disabled = true;
+
+      if (response === currentQuestion.answer) {
+        correctCount += 1;
+        streak += 1;
+        score += selectedMode.points;
+        if (streak > 0 && streak % 5 === 0) {
+          score += 20;
+          feedbackElement.textContent = `Streak bonus! +20`;
+          feedbackElement.className = "feedback bonus";
+        } else {
+          feedbackElement.textContent = `Correct! +${selectedMode.points}`;
+          feedbackElement.className = "feedback correct";
+        }
+      } else {
+        wrongCount += 1;
+        streak = 0;
+        score = Math.max(0, score - 5);
+        feedbackElement.textContent = `Not quite — answer: ${currentQuestion.answer}`;
+        feedbackElement.className = "feedback wrong";
+      }
+      updateStats();
+      questionIndex += 1;
+      document.querySelector("#progress-fill").style.width = `${(questionIndex / selectedMode.count) * 100}%`;
+
+      if (questionIndex >= selectedMode.count) {
+        setTimeout(finishGame, 650);
+      } else {
+        setTimeout(renderQuestion, 650);
+      }
+    });
+
+    startButton.addEventListener("click", startGame);
+    document.querySelector("#again-button").addEventListener("click", () => {
+      showScreen(menuScreen);
+    });
+
+    renderModes();
+  </script>
+</body>
+</html>
