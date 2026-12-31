@@ -300,7 +300,7 @@
           if (player.nitro > 0) { player.nitro = Math.max(0, player.nitro - dt * 30); player.speed = Math.min(360, player.speed + 210 * dt); }
         }
         const steer = (held.right || keys.has("ArrowRight") || keys.has("d") ? 1 : 0) - (held.left || keys.has("ArrowLeft") || keys.has("a") ? 1 : 0);
-        player.x += steer * dt * (player.oil > 0 ? 2.8 : 3.8);
+        player.x += steer * dt * (player.oil > 0 ? 2.8 : 4.1);
         player.x = clamp(player.x, -.14, 2.14);
         player.oil = Math.max(0, player.oil - dt);
         player.invulnerable = Math.max(0, player.invulnerable - dt);
@@ -310,7 +310,7 @@
         score += travel * 12 + dt * 2;
         roadScroll += dt * player.speed * .003;
         spawnTimer -= dt;
-        const spawnDelay = Math.max(.43, 1.12 - level * .16 - player.speed * .0011);
+        const spawnDelay = Math.max(.48, 1.2 - level * .15 - player.speed * .001);
         if (spawnTimer <= 0) { spawn(); spawnTimer = spawnDelay * rand(.7, 1.25); }
         for (const object of objects) {
           object.z -= travel * (.65 + level * .14);
