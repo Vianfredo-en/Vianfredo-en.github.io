@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Rubik's Cube</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <a class="back" href="../" aria-label="Back to homepage">&larr; Home</a>
+      <h1>Rubik's Cube</h1>
+      <button id="sound" class="icon-button" type="button" aria-label="Toggle sound">Sound: On</button>
+    </header>
+
+    <section class="game">
+      <aside class="panel stats" aria-label="Game settings and status">
+        <label for="size">Cube size</label>
+        <select id="size">
+          <option value="2">2 x 2</option>
+          <option value="3" selected>3 x 3</option>
+          <option value="4">4 x 4</option>
+          <option value="5">5 x 5</option>
+          <option value="6">6 x 6</option>
+          <option value="7">7 x 7</option>
+          <option value="8">8 x 8</option>
+          <option value="9">9 x 9</option>
+          <option value="10">10 x 10</option>
+          <option value="11">11 x 11</option>
+          <option value="12">12 x 12</option>
+        </select>
+
+        <div class="metric">
+          <span>Time</span>
+          <strong id="timer">00:00.0</strong>
+        </div>
+        <div class="metric">
+          <span>Moves</span>
+          <strong id="moves">0</strong>
+        </div>
+        <div id="status" class="status solved" role="status">Solved</div>
+
+        <button id="scramble" class="primary" type="button">Scramble</button>
+        <button id="reset" type="button">Reset solved</button>
+        <button id="undo" type="button">Undo move</button>
+      </aside>
+
+      <section class="cube-stage" aria-label="Rubik's Cube">
+        <canvas id="cube" width="720" height="720"></canvas>
+      </section>
+
+      <aside class="panel controls" aria-label="Cube turns">
+        <h2>Turns</h2>
+        <div id="turns" class="turn-grid"></div>
+        <p class="hint">Keyboard: U D L R F B. Hold Shift for a counter-clockwise turn.</p>
+      </aside>
+    </section>
+  </main>
+  <script src="./game.js"></script>
+</body>
+</html>

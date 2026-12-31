@@ -14,6 +14,8 @@ Open `http://localhost:4173/`. The portal links to `model3.html`, `model2.html`,
 
 The public site also includes the [`keyboard tuner`](https://vianfredo-en.github.io/keyboard-tuner/), [`chess clock`](https://vianfredo-en.github.io/chess-clock/), [four-player Ludo game](https://vianfredo-en.github.io/Ultimate-Lodo/), [`Tic Tac Toe`](https://vianfredo-en.github.io/tic-tac-toe/), the two-player [`Four in a Row` game](https://vianfredo-en.github.io/Connect-Four/), [Bolt Hop](https://vianfredo-en.github.io/Bolt-Hop/), [Flappy Bird Remix](https://vianfredo-en.github.io/Flappy-Bird/), [2048](https://vianfredo-en.github.io/2048/), [Tetris](https://vianfredo-en.github.io/Tetris/), [Block Blast](https://vianfredo-en.github.io/Block-Blast/), [Extreme Car Racing](https://vianfredo-en.github.io/extreme-car-racing/), [Math Battle](https://vianfredo-en.github.io/Math-Battle/), [Matchbook](https://vianfredo-en.github.io/Matchbook/), and [Bat Blaster Defense](https://vianfredo-en.github.io/Bat-Blaster-Defense/).
 
+The [Rubik's Cube](https://vianfredo-en.github.io/Rubiks-Cube/) game supports cube sizes from 2x2 through 12x12, scrambling, move undo, timing, keyboard turns, and sound controls.
+
 The homepage background picker offers Chess, Connect 4, Tic Tac Toe, Snakes & Ladders, Checkers, Ludo, and Instruments patterns. The selected background is saved in the browser.
 
 ## Run the Python voice tools
