@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111827">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <title>Tetris — Stack the blocks</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #f3f4f6;
+      background: #10131b;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      padding: 24px 16px 36px;
+      background: radial-gradient(ellipse at 50% 0, #1d2841 0, transparent 55%), #10131b;
+    }
+    button { font: inherit; }
+    main { width: min(100%, 600px); margin: 0 auto; }
+    .topline { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .eyebrow { margin: 0; color: #8d9ab4; font-size: .72rem; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; }
+    .back-link { color: #c7d2fe; font-size: .9rem; font-weight: 700; text-decoration: none; }
+    .back-link:hover { text-decoration: underline; }
+    h1 { margin: 0; color: #fff; font-size: clamp(2.6rem, 11vw, 4.2rem); font-weight: 900; letter-spacing: -.08em; line-height: 1; }
+    .title-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 18px; }
+    .stats { display: flex; gap: 8px; }
+    .stat { min-width: 76px; padding: 7px 10px 6px; border: 1px solid #293247; border-radius: 9px; background: #171d2a; text-align: center; }
+    .stat-label { display: block; color: #8792a9; font-size: .63rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+    .stat-value { display: block; font-size: 1.15rem; font-weight: 850; font-variant-numeric: tabular-nums; }
+    .layout { display: grid; grid-template-columns: minmax(0, 1fr) 150px; align-items: start; gap: 16px; }
+    .board-wrap { position: relative; overflow: hidden; width: 100%; max-width: 300px; margin: 0 auto; border: 1px solid #34405a; border-radius: 9px; background: #111; box-shadow: 0 18px 55px #0007; }
+    #board { display: block; width: 100%; height: auto; }
+    .side { display: grid; gap: 12px; }
+    .panel { padding: 13px; border: 1px solid #293247; border-radius: 12px; background: #171d2a; }
+    .panel h2 { margin: 0 0 10px; color: #9aa8c2; font-size: .68rem; font-weight: 850; letter-spacing: .12em; text-transform: uppercase; }
+    #next { display: block; width: 100%; height: auto; }
+    .message { min-height: 21px; margin: 0; color: #c4b5fd; font-size: .83rem; font-weight: 700; line-height: 1.4; }
+    .buttons { display: grid; gap: 8px; }
+    .game-button { min-height: 42px; padding: 8px 12px; border: 1px solid #3c4a67; border-radius: 8px; background: #222c40; color: #f3f4f6; cursor: pointer; font-size: .85rem; font-weight: 750; transition: background .15s, transform .15s; }
+    .game-button:hover { transform: translateY(-1px); background: #2e3b55; }
+    .game-button.primary { border-color: #7c6be8; background: #6454cf; }
+    .game-button.primary:hover { background: #7564e4; }
+    .instructions { margin: 16px 2px 0; color: #a4aec1; font-size: .8rem; line-height: 1.7; }
+    .instructions kbd { display: inline-block; min-width: 22px; padding: 1px 5px; border: 1px solid #3a4559; border-radius: 4px; background: #1b2230; color: #e5e7eb; font: 700 .74rem ui-monospace, monospace; text-align: center; }
+    .touch-controls { display: none; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px auto 0; max-width: 300px; }
+    .touch-controls button { min-height: 46px; border: 1px solid #35415a; border-radius: 9px; background: #20293a; color: #fff; cursor: pointer; font-size: 1.1rem; font-weight: 800; touch-action: manipulation; }
+    .touch-controls button:active { background: #4b3dad; }
+    :focus-visible { outline: 3px solid #a99cff; outline-offset: 3px; }
+    @media (max-width: 500px) {
+      body { padding: 18px 12px 28px; }
+      .layout { grid-template-columns: minmax(0, 1fr) 104px; gap: 10px; }
+      .panel { padding: 9px; }
+      .stat { min-width: 58px; padding: 6px 6px 5px; }
+      .stat-value { font-size: 1rem; }
+      .game-button { min-height: 40px; padding: 7px 5px; font-size: .75rem; }
+      .touch-controls { display: grid; }
+    }
+    @media (max-width: 360px) {
+      .layout { grid-template-columns: minmax(0, 1fr) 90px; gap: 7px; }
+      .stats { gap: 4px; }
+      .stat { min-width: 52px; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="topline">
+      <p class="eyebrow">Classic block-stacking</p>
+      <a class="back-link" href="../">← Home</a>
+    </div>
+    <div class="title-row">
+      <h1>Tetris</h1>
+      <div class="stats" aria-label="Game stats">
+        <div class="stat"><span class="stat-label">Score</span><span class="stat-value" id="score">0</span></div>
+        <div class="stat"><span class="stat-label">Lines</span><span class="stat-value" id="lines">0</span></div>
+        <div class="stat"><span class="stat-label">Level</span><span class="stat-value" id="level">1</span></div>
+      </div>
+    </div>
+    <div class="layout">
+      <div>
+        <div class="board-wrap"><canvas id="board" aria-label="Tetris game board, 20 rows by 10 columns"></canvas></div>
+        <div class="touch-controls" aria-label="Touch controls">
+          <button type="button" data-action="left" aria-label="Move left">←</button>
+          <button type="button" data-action="rotate" aria-label="Rotate clockwise">↻</button>
+          <button type="button" data-action="softDrop" aria-label="Soft drop">↓</button>
+          <button type="button" data-action="right" aria-label="Move right">→</button>
+          <button type="button" data-action="hardDrop" aria-label="Hard drop">Drop</button>
+          <button type="button" data-action="pause" aria-label="Pause or resume">Ⅱ</button>
+        </div>
+      </div>
+      <aside class="side">
+        <section class="panel" aria-labelledby="next-heading">
+          <h2 id="next-heading">Next piece</h2>
+          <canvas id="next" aria-label="Next Tetris piece"></canvas>
+        </section>
+        <section class="panel buttons" aria-label="Game controls">
+          <p class="message" id="message" role="status" aria-live="polite">Ready when you are.</p>
+          <button class="game-button primary" id="start" type="button">Start game</button>
+          <button class="game-button" id="pause" type="button" disabled>Pause</button>
+        </section>
+      </aside>
+    </div>
+    <p class="instructions">
+      <kbd>←</kbd> <kbd>→</kbd> move · <kbd>↑</kbd> rotate · <kbd>↓</kbd> soft drop · <kbd>Space</kbd> hard drop · <kbd>P</kbd> pause
+    </p>
+  </main>
+  <script>
+    fetch('./tetris.json')
+      .then(response => {
+        if (!response.ok) throw new Error(`Could not load game settings (${response.status}).`);
+        return response.json();
+      })
+      .then(startGame)
+      .catch(error => {
+        document.querySelector('#message').textContent = error.message;
+        document.querySelector('#start').disabled = true;
+      });
+
+    function startGame(cfg) {
+      const rows = cfg.board.rows;
+      const cols = cfg.board.cols;
+      const size = cfg.board.cellSize;
+      const canvas = document.querySelector('#board');
+      const ctx = canvas.getContext('2d');
+      const nextCanvas = document.querySelector('#next');
+      const nextCtx = nextCanvas.getContext('2d');
+      const scoreElement = document.querySelector('#score');
+      const linesElement = document.querySelector('#lines');
+      const levelElement = document.querySelector('#level');
+      const messageElement = document.querySelector('#message');
+      const pauseButton = document.querySelector('#pause');
+      const pieceNames = Object.keys(cfg.pieces);
+      canvas.width = cols * size;
+      canvas.height = rows * size;
+      nextCanvas.width = 120;
+      nextCanvas.height = 100;
+
+      let grid;
+      let current;
+      let nextName;
+      let bag;
+      let score;
+      let lines;
+      let level;
+      let lastTime;
+      let elapsed;
+      let dead;
+      let paused;
+      let running;
+      let animationFrame;
+
+      function drawCell(context, row, col, color, cellSize) {
+        context.fillStyle = color;
+        context.fillRect(col * cellSize, row * cellSize, cellSize - 1, cellSize - 1);
+      }
+
+      function drawPiece(context, piece, row, col, color, cellSize) {
+        piece.shape.forEach((pieceRow, i) => pieceRow.forEach((filled, j) => {
+          if (filled) drawCell(context, row + i, col + j, color, cellSize);
+        }));
+      }
+
+      function drawNext() {
+        nextCtx.clearRect(0, 0, nextCanvas.width, nextCanvas.height);
+        const piece = cfg.pieces[nextName];
+        const pieceWidth = piece.shape[0].length;
+        const pieceHeight = piece.shape.length;
+        const previewSize = 20;
+        const left = Math.floor((nextCanvas.width / previewSize - pieceWidth) / 2);
+        const top = Math.floor((nextCanvas.height / previewSize - pieceHeight) / 2);
+        drawPiece(nextCtx, piece, top, left, piece.color, previewSize);
+      }
+
+      function render() {
+        ctx.fillStyle = cfg.colors.background;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.strokeStyle = cfg.colors.grid;
+        ctx.lineWidth = 1;
+        for (let row = 0; row <= rows; row += 1) {
+          ctx.beginPath();
+          ctx.moveTo(0, row * size);
+          ctx.lineTo(canvas.width, row * size);
+          ctx.stroke();
+        }
+        for (let col = 0; col <= cols; col += 1) {
+          ctx.beginPath();
+          ctx.moveTo(col * size, 0);
+          ctx.lineTo(col * size, canvas.height);
+          ctx.stroke();
+        }
+        grid.forEach((gridRow, row) => gridRow.forEach((color, col) => {
+          if (color) drawCell(ctx, row, col, color, size);
+        }));
+        if (current) {
+          if (cfg.rules.ghostPiece && !dead) {
+            let ghostRow = current.row;
+            while (!collides(current.shape, ghostRow + 1, current.col)) ghostRow += 1;
+            drawPiece(ctx, current, ghostRow, current.col, cfg.colors.ghost, size);
+          }
+          drawPiece(ctx, current, current.row, current.col, current.color, size);
+        }
+        scoreElement.textContent = String(score);
+        linesElement.textContent = String(lines);
+        levelElement.textContent = String(level);
+      }
+
+      function collides(shape, row, col) {
+        return shape.some((shapeRow, i) => shapeRow.some((filled, j) => filled && (
+          row + i >= rows || col + j < 0 || col + j >= cols || (grid[row + i] && grid[row + i][col + j])
+        )));
+      }
+
+      function drawBagPiece() {
+        if (!bag.length) {
+          bag = [...pieceNames];
+          for (let i = bag.length - 1; i > 0; i -= 1) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [bag[i], bag[j]] = [bag[j], bag[i]];
+          }
+        }
+        return bag.pop();
+      }
+
+      function makePiece(name) {
+        const piece = cfg.pieces[name];
+        return {
+          name,
+          color: piece.color,
+          shape: piece.shape.map(row => [...row]),
+          row: cfg.spawn.row,
+          col: Math.floor((cols - piece.shape[0].length) / 2)
+        };
+      }
+
+      function spawn() {
+        current = makePiece(nextName);
+        nextName = drawBagPiece();
+        drawNext();
+        if (collides(current.shape, current.row, current.col)) {
+          dead = true;
+          running = false;
+          paused = false;
+          messageElement.textContent = 'Game over — start a new game to play again.';
+          pauseButton.disabled = true;
+        }
+      }
+
+      function addScore(points) {
+        score += points;
+      }
+
+      function lockPiece() {
+        current.shape.forEach((pieceRow, i) => pieceRow.forEach((filled, j) => {
+          if (filled) grid[current.row + i][current.col + j] = current.color;
+        }));
+        let cleared = 0;
+        for (let row = rows - 1; row >= 0; row -= 1) {
+          if (grid[row].every(Boolean)) {
+            grid.splice(row, 1);
+            grid.unshift(Array(cols).fill(0));
+            cleared += 1;
+            row += 1;
+          }
+        }
+        if (cleared) {
+          score += cfg.scoring.lineClear[cleared] * (cfg.scoring.multiplyByLevel ? level : 1);
+          lines += cleared;
+          level = 1 + Math.floor(lines / cfg.speed.linesPerLevel);
+        }
+        spawn();
+      }
+
+      function moveDown() {
+        if (!collides(current.shape, current.row + 1, current.col)) {
+          current.row += 1;
+          return true;
+        }
+        lockPiece();
+        return false;
+      }
+
+      function rotate() {
+        const rotated = current.shape[0].map((_, col) => current.shape.map(row => row[col]).reverse());
+        for (const kick of cfg.rules.wallKick) {
+          if (!collides(rotated, current.row, current.col + kick)) {
+            current.shape = rotated;
+            current.col += kick;
+            break;
+          }
+        }
+      }
+
+      function hardDrop() {
+        let distance = 0;
+        while (!collides(current.shape, current.row + 1, current.col)) {
+          current.row += 1;
+          distance += 1;
+        }
+        addScore(distance * cfg.scoring.hardDropPerCell);
+        lockPiece();
+      }
+
+      const actions = {
+        left: () => { if (!collides(current.shape, current.row, current.col - 1)) current.col -= 1; },
+        right: () => { if (!collides(current.shape, current.row, current.col + 1)) current.col += 1; },
+        rotate,
+        softDrop: () => { if (moveDown()) addScore(cfg.scoring.softDropPerCell); },
+        hardDrop,
+        pause: togglePause
+      };
+
+      function togglePause() {
+        if (!running || dead) return;
+        paused = !paused;
+        lastTime = null;
+        messageElement.textContent = paused ? 'Paused' : 'Keep stacking!';
+        pauseButton.textContent = paused ? 'Resume' : 'Pause';
+      }
+
+      function handleAction(action) {
+        if (!actions[action] || !running || dead || (paused && action !== 'pause')) return;
+        actions[action]();
+        render();
+      }
+
+      function loop(timestamp) {
+        if (!running) return;
+        if (lastTime === null) lastTime = timestamp;
+        const delta = timestamp - lastTime;
+        lastTime = timestamp;
+        if (!paused && !dead) {
+          elapsed += delta;
+          const interval = Math.max(cfg.speed.minDropMs, cfg.speed.startDropMs - (level - 1) * cfg.speed.levelSpeedupMs);
+          if (elapsed >= interval) {
+            elapsed %= interval;
+            moveDown();
+          }
+        }
+        render();
+        if (running) animationFrame = requestAnimationFrame(loop);
+      }
+
+      function newGame() {
+        cancelAnimationFrame(animationFrame);
+        grid = Array.from({ length: rows }, () => Array(cols).fill(0));
+        bag = [];
+        score = 0;
+        lines = 0;
+        level = 1;
+        elapsed = 0;
+        lastTime = null;
+        dead = false;
+        paused = false;
+        running = true;
+        nextName = drawBagPiece();
+        messageElement.textContent = 'Stack blocks and clear lines!';
+        pauseButton.disabled = false;
+        pauseButton.textContent = 'Pause';
+        spawn();
+        render();
+        animationFrame = requestAnimationFrame(loop);
+      }
+
+      document.querySelector('#start').addEventListener('click', newGame);
+      pauseButton.addEventListener('click', () => handleAction('pause'));
+      document.querySelectorAll('[data-action]').forEach(button => {
+        button.addEventListener('click', () => handleAction(button.dataset.action));
+      });
+      window.addEventListener('keydown', event => {
+        const action = cfg.controls[event.key] || cfg.controls[event.key.toLowerCase()];
+        if (!action || !running || dead) return;
+        event.preventDefault();
+        handleAction(action);
+      });
+      grid = Array.from({ length: rows }, () => Array(cols).fill(0));
+      score = 0;
+      lines = 0;
+      level = 1;
+      render();
+    }
+  </script>
+</body>
+</html>
