@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Star Words</title>
+<style>
+:root{color-scheme:light;--bg:#f3f0fb;--ink:#22184a;--cell:#fff;--hi:#ffd23f;--ok:#9be3b0}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#151030;--ink:#eee9ff;--cell:#28204f;--hi:#8a6500;--ok:#1f6b41}}
+body{margin:0;padding:16px;background:var(--bg);color:var(--ink);font:16px "Trebuchet MS",sans-serif;text-align:center}
+button{font:inherit;color:var(--ink);background:var(--cell);border:1px solid var(--ink);border-radius:6px;padding:6px 14px;cursor:pointer}
+button[aria-pressed="true"]{background:var(--hi)}
+.grid{display:grid;gap:3px;justify-content:center;margin:16px auto}
+#ws{grid-template-columns:repeat(10,minmax(0,34px))}
+#cw{grid-template-columns:repeat(6,40px)}
+#ws button{aspect-ratio:1;padding:0;font-weight:bold}
+#ws button.on{background:var(--hi)}
+#ws button.ok{background:var(--ok)}
+.box{position:relative;width:40px;height:40px}
+.box input{width:100%;height:100%;box-sizing:border-box;text-align:center;text-transform:uppercase;font-weight:bold;font-size:20px;color:var(--ink);background:var(--cell);border:1px solid var(--ink)}
+.box small{position:absolute;left:2px;top:1px;font-size:10px}
+.box input.ok{background:var(--ok)}
+.done{text-decoration:line-through;opacity:.5}
+#clues{max-width:420px;margin:auto;text-align:left}
+</style>
+</head>
+<body>
+<h1>Star Words</h1>
+<button id="t1" aria-pressed="true">Word search</button> <button id="t2" aria-pressed="false">Crossword</button>
+
+<section id="s1">
+  <p>Click the first letter of a word, then its last letter.</p>
+  <div id="ws" class="grid"></div>
+  <p id="list"></p>
+  <button id="new">New puzzle</button>
+</section>
+
+<section id="s2" hidden>
+  <div id="cw" class="grid"></div>
+  <button id="check">Check answers</button>
+  <p id="msg" role="status"></p>
+  <div id="clues">
+    <h3>Across</h3>
+    <p>1. A world that circles a star<br>3. The path a moon follows<br>6. Our home world</p>
+    <h3>Down</h3>
+    <p>1. Famous dwarf world<br>2. Sea rise and fall caused by the Moon<br>4. It launches astronauts<br>5. A charged atom</p>
+  </div>
+</section>
+
+<script>
+const $=id=>document.getElementById(id);
+function tab(n){
+  $('s1').hidden=n!==1;$('s2').hidden=n!==2;
+  $('t1').setAttribute('aria-pressed',n===1);$('t2').setAttribute('aria-pressed',n===2);
+}
+$('t1').onclick=()=>tab(1);$('t2').onclick=()=>tab(2);
+
+const WORDS=['COMET','STAR','MOON','GALAXY','NEBULA','MARS','VENUS','SATURN'];
+let letters,first,found;
+const rand=n=>Math.floor(Math.random()*n);
+function makeGrid(){
+  const g=Array(100).fill('');
+  for(const w of WORDS){
+    let placed=false;
+    while(!placed){
+      const [dx,dy]=[[1,0],[0,1],[1,1]][rand(3)];
+      const x=rand(10-dx*(w.length-1)),y=rand(10-dy*(w.length-1));
+      const at=[...w].map((_,i)=>(y+dy*i)*10+x+dx*i);
+      if(at.every((p,i)=>!g[p]||g[p]===w[i])){at.forEach((p,i)=>g[p]=w[i]);placed=true}
+    }
+  }
+  return g.map(l=>l||String.fromCharCode(65+rand(26)));
+}
+function newSearch(){
+  letters=makeGrid();first=null;found=new Set();
+  $('ws').innerHTML='';
+  letters.forEach((l,i)=>{
+    const b=document.createElement('button');b.textContent=l;b.onclick=()=>pick(i);$('ws').append(b);
+  });
+  showList();
+}
+function showList(){
+  $('list').innerHTML=WORDS.map(w=>`<span class="${found.has(w)?'done':''}">${w}</span>`).join(' · ')+(found.size===WORDS.length?'<br><b>You found them all!</b>':'');
+}
+function pick(i){
+  const cells=$('ws').children;
+  if(first===null){first=i;cells[i].classList.add('on');return}
+  cells[first].classList.remove('on');
+  const dx=i%10-first%10,dy=Math.floor(i/10)-Math.floor(first/10),n=Math.max(Math.abs(dx),Math.abs(dy));
+  if(n&&(!dx||!dy||Math.abs(dx)===Math.abs(dy))){
+    const path=Array.from({length:n+1},(_,k)=>first+k*(Math.sign(dy)*10+Math.sign(dx)));
+    const s=path.map(p=>letters[p]).join(''),back=[...s].reverse().join('');
+    const w=WORDS.find(w=>w===s||w===back);
+    if(w){found.add(w);path.forEach(p=>cells[p].classList.add('ok'));showList()}
+  }
+  first=null;
+}
+$('new').onclick=newSearch;
+newSearch();
+
+const CW=[['PLANET',0,0,1,1],['PLUTO',0,0,0,1],['TIDE',0,5,0,2],['ORBIT',4,0,1,3],['ROCKET',4,1,0,4],['ION',4,3,0,5],['EARTH',8,1,1,6]];
+const sol={},nums={};
+for(const [w,r,c,a,n] of CW){
+  nums[r+','+c]=n;
+  [...w].forEach((l,i)=>sol[(a?r:r+i)+','+(a?c+i:c)]=l);
+}
+for(let r=0;r<10;r++)for(let c=0;c<6;c++){
+  const k=r+','+c,d=document.createElement('div');d.className='box';
+  if(sol[k]){
+    d.innerHTML=(nums[k]?`<small>${nums[k]}</small>`:'')+`<input maxlength="1" data-k="${k}" aria-label="row ${r+1} column ${c+1}">`;
+  }
+  $('cw').append(d);
+}
+$('check').onclick=()=>{
+  let right=0;
+  const all=document.querySelectorAll('#cw input');
+  for(const i of all){
+    const ok=i.value.toUpperCase()===sol[i.dataset.k];
+    i.classList.toggle('ok',ok);if(ok)right++;
+  }
+  $('msg').textContent=right===all.length?'Solved! Great job.':right+' of '+all.length+' letters correct.';
+};
+</script>
+</body>
+</html>
