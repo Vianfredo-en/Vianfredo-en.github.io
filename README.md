@@ -12,7 +12,7 @@ python3 -m http.server 4173
 
 Open `http://localhost:4173/`. The portal links to `model3.html`, `model2.html`, `calibration.html`, `voice-setup.html`, the chess clock at `chess-clock/`, and Modern Chess at `Ultimate-Chess/`. `model.json`/`weights.bin` and `model2.json`/`weights-1.bin` must remain beside their pages. The local TensorFlow.js bundle is `tf.min.js`.
 
-The public site also includes the [`keyboard tuner`](https://vianfredo-en.github.io/keyboard-tuner/), [`chess clock`](https://vianfredo-en.github.io/chess-clock/), [four-player Ludo game](https://vianfredo-en.github.io/Ultimate-Lodo/), [Tic Tac Toe](https://vianfredo-en.github.io/tic-tac-toe/), the two-player [`Four in a Row` game](https://vianfredo-en.github.io/Connect-Four/), and [`Bolt Hop`](https://vianfredo-en.github.io/Bolt-Hop/).
+The public site also includes the [`keyboard tuner`](https://vianfredo-en.github.io/keyboard-tuner/), [`chess clock`](https://vianfredo-en.github.io/chess-clock/), [four-player Ludo game](https://vianfredo-en.github.io/Ultimate-Lodo/), [Tic Tac Toe](https://vianfredo-en.github.io/tic-tac-toe/), the two-player [`Four in a Row` game](https://vianfredo-en.github.io/Connect-Four/), [`Bolt Hop`](https://vianfredo-en.github.io/Bolt-Hop/), and [Flappy Bird Remix](https://vianfredo-en.github.io/Flappy-Bird/).
 
 The homepage background picker offers Chess, Connect 4, Tic Tac Toe, Snakes & Ladders, Checkers, Ludo, and Instruments patterns. The selected background is saved in the browser.
 

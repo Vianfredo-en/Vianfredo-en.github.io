@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#70c5ce">
+  <title>Flappy Bird Remix</title>
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <main class="game-shell">
+    <header class="topbar">
+      <a class="back-link" href="../" aria-label="Back to home">← Home</a>
+      <div class="brand"><span class="brand-bird" aria-hidden="true">✦</span> SKY HOP</div>
+      <button class="sound-button" id="sound-toggle" type="button" aria-pressed="false" aria-label="Turn sound off">♫ Sound</button>
+    </header>
+
+    <section class="intro" aria-labelledby="title">
+      <p class="eyebrow">A little bird. A lot of pipes.</p>
+      <h1 id="title">Flappy Bird <span>Remix</span></h1>
+      <p>Tap, click, or press <kbd>Space</kbd> to flap your way through.</p>
+    </section>
+
+    <section class="controls" aria-label="Game settings">
+      <div class="control-group" role="group" aria-label="Choose your bird">
+        <span class="control-label">YOUR BIRD</span>
+        <button class="choice skin-choice" data-skin="red" type="button" aria-pressed="true"><i class="swatch red"></i> Red</button>
+        <button class="choice skin-choice" data-skin="blue" type="button" aria-pressed="false"><i class="swatch blue"></i> Blue</button>
+        <button class="choice skin-choice" data-skin="yellow" type="button" aria-pressed="false"><i class="swatch yellow"></i> Gold</button>
+      </div>
+      <div class="control-group" role="group" aria-label="Choose difficulty">
+        <span class="control-label">FLIGHT LEVEL</span>
+        <button class="choice level-choice" data-level="0" type="button" aria-pressed="true">Easy</button>
+        <button class="choice level-choice" data-level="1" type="button" aria-pressed="false">Medium</button>
+        <button class="choice level-choice" data-level="2" type="button" aria-pressed="false">Hard</button>
+      </div>
+    </section>
+
+    <section class="play-area" aria-label="Flappy Bird game">
+      <div class="score-pill" aria-live="polite">
+        <span>SCORE <strong id="score">0</strong></span>
+        <span class="score-divider" aria-hidden="true"></span>
+        <span>BEST <strong id="best">0</strong></span>
+      </div>
+      <canvas id="game" width="480" height="640" tabindex="0" aria-label="Flappy Bird play area. Click, tap, or press Space to play."></canvas>
+      <div class="screen" id="screen">
+        <div class="screen-card">
+          <div class="medal" id="medal" aria-hidden="true">✦</div>
+          <p class="screen-kicker" id="screen-kicker">READY WHEN YOU ARE</p>
+          <h2 id="screen-title">Tap to Start</h2>
+          <p class="screen-copy" id="screen-copy">Keep your wings moving and find the gaps.</p>
+          <button class="play-button" id="play-button" type="button">Let’s fly <span aria-hidden="true">→</span></button>
+        </div>
+      </div>
+    </section>
+    <p class="hint" id="hint">Click or tap the sky · Press Space to flap</p>
+    <footer><span>FLAPPY BIRD REMIX</span><span>Made for one more try</span></footer>
+  </main>
+  <script src="./game.js"></script>
+</body>
+</html>
