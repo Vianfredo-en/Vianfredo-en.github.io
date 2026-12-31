@@ -1,0 +1,918 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10101f">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext y='27' font-size='27'%3E%F0%9F%A6%87%3C/text%3E%3C/svg%3E">
+  <title>Bat Blaster Defense</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #10101f;
+      color: #f7f4ff;
+      font-synthesis: none;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      padding: 22px;
+      background:
+        radial-gradient(ellipse at 50% 12%, rgba(119, 62, 195, .2), transparent 42%),
+        #10101f;
+    }
+
+    .cabinet { width: min(100%, 900px); }
+
+    .topline {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 16px;
+      margin: 0 2px 14px;
+    }
+
+    .eyebrow {
+      color: #a68aff;
+      font-size: .68rem;
+      font-weight: 800;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 4px 0 0;
+      font-size: clamp(1.45rem, 4vw, 2.2rem);
+      line-height: 1;
+      letter-spacing: -.055em;
+    }
+
+    .top-hint {
+      color: #9998b2;
+      font-size: .78rem;
+      text-align: right;
+    }
+
+    .frame {
+      overflow: hidden;
+      border: 1px solid rgba(187, 157, 255, .26);
+      border-radius: 17px;
+      background: #1a1a2e;
+      box-shadow: 0 24px 90px rgba(0, 0, 0, .56), 0 0 46px rgba(142, 84, 255, .1);
+    }
+
+    .hud {
+      min-height: 70px;
+      display: grid;
+      grid-template-columns: 1.15fr 1fr 1fr 1.15fr;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 20px;
+      border-bottom: 1px solid rgba(187, 157, 255, .16);
+      background: rgba(15, 15, 31, .82);
+    }
+
+    .hud-item { min-width: 0; }
+    .hud-label {
+      display: block;
+      margin-bottom: 4px;
+      color: #85849f;
+      font-size: .62rem;
+      font-weight: 800;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+    }
+
+    .hud-value {
+      display: block;
+      overflow: hidden;
+      color: #f8f6ff;
+      font-size: 1rem;
+      font-weight: 800;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .health-row { display: flex; align-items: center; gap: 9px; }
+    .health-track {
+      width: 100%;
+      height: 7px;
+      overflow: hidden;
+      border-radius: 10px;
+      background: #343148;
+    }
+    .health-fill {
+      width: 100%;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #f06ca8, #ffab83);
+      transition: width .18s ease;
+    }
+    .health-number { min-width: 35px; color: #ffd1de; font-size: .75rem; font-weight: 800; }
+
+    .playfield {
+      position: relative;
+      background: #1a1a2e;
+      line-height: 0;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 4 / 3;
+      touch-action: none;
+    }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: rgba(14, 14, 31, .57);
+      backdrop-filter: blur(5px);
+      line-height: normal;
+      transition: opacity .2s ease, visibility .2s ease;
+    }
+
+    .overlay.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+
+    .card {
+      width: min(430px, 100%);
+      padding: 30px 28px 25px;
+      border: 1px solid rgba(198, 174, 255, .25);
+      border-radius: 20px;
+      background: linear-gradient(145deg, rgba(42, 34, 69, .97), rgba(24, 23, 45, .97));
+      box-shadow: 0 16px 55px rgba(0, 0, 0, .38);
+      text-align: center;
+    }
+
+    .card-kicker {
+      margin-bottom: 9px;
+      color: #ae8eff;
+      font-size: .66rem;
+      font-weight: 900;
+      letter-spacing: .19em;
+      text-transform: uppercase;
+    }
+
+    .card h2 {
+      margin: 0;
+      font-size: clamp(1.8rem, 7vw, 2.7rem);
+      letter-spacing: -.06em;
+      line-height: 1;
+    }
+
+    .card p {
+      margin: 14px auto 20px;
+      max-width: 340px;
+      color: #c1bed4;
+      font-size: .92rem;
+      line-height: 1.55;
+    }
+
+    .keycap {
+      display: inline-grid;
+      min-width: 25px;
+      height: 24px;
+      place-items: center;
+      padding: 0 6px;
+      border: 1px solid rgba(207, 194, 255, .28);
+      border-radius: 6px;
+      background: rgba(255,255,255,.07);
+      color: #f6f1ff;
+      font-size: .72rem;
+      font-weight: 800;
+    }
+
+    .instructions {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 0 0 22px;
+      color: #a7a4bd;
+      font-size: .73rem;
+    }
+
+    button {
+      border: 0;
+      color: #fff;
+      font: inherit;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .start-button {
+      min-width: 190px;
+      padding: 13px 22px;
+      border-radius: 10px;
+      background: linear-gradient(110deg, #a15cff, #785cff);
+      box-shadow: 0 8px 22px rgba(137, 82, 255, .3);
+      font-size: .9rem;
+      font-weight: 900;
+      letter-spacing: .04em;
+      transition: transform .15s ease, filter .15s ease;
+    }
+    .start-button:hover { filter: brightness(1.12); transform: translateY(-2px); }
+    .start-button:active { transform: translateY(0); }
+    button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+
+    .bottomline {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 18px;
+      border-top: 1px solid rgba(187, 157, 255, .13);
+      color: #9391aa;
+      font-size: .69rem;
+      line-height: 1.4;
+    }
+
+    .bottomline strong { color: #c9b9ff; font-weight: 700; }
+
+    .touch-controls {
+      display: none;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px;
+      background: rgba(15, 15, 31, .9);
+    }
+
+    .touch-group { display: flex; gap: 9px; }
+    .touch-button {
+      min-width: 54px;
+      height: 48px;
+      border: 1px solid rgba(187, 157, 255, .24);
+      border-radius: 12px;
+      background: #292541;
+      color: #f7f4ff;
+      font-size: 1.05rem;
+      font-weight: 800;
+      touch-action: none;
+      user-select: none;
+    }
+    .touch-button.fire {
+      min-width: 100px;
+      background: #7654db;
+      font-size: .76rem;
+      letter-spacing: .08em;
+    }
+    .touch-button:active, .touch-button.pressed { background: #a15cff; }
+
+    @media (max-width: 600px) {
+      body { padding: 12px; }
+      .topline { align-items: center; }
+      .top-hint { max-width: 130px; font-size: .68rem; }
+      .hud { min-height: 61px; gap: 8px; padding: 9px 11px; }
+      .hud-label { font-size: .52rem; letter-spacing: .1em; }
+      .hud-value { font-size: .84rem; }
+      .health-row { gap: 6px; }
+      .health-number { min-width: 29px; font-size: .68rem; }
+      .bottomline { padding: 9px 11px; font-size: .62rem; }
+      .touch-controls { display: flex; }
+      .card { padding: 24px 18px 20px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="cabinet">
+    <header class="topline">
+      <div>
+        <div class="eyebrow">Night shift · Sector 08</div>
+        <h1>Bat Blaster Defense</h1>
+      </div>
+      <div class="top-hint">Keep the swarm out of the danger zone.</div>
+    </header>
+
+    <section class="frame" aria-label="Bat Blaster Defense game">
+      <div class="hud">
+        <div class="hud-item">
+          <span class="hud-label">Integrity</span>
+          <div class="health-row">
+            <div class="health-track" aria-hidden="true"><div class="health-fill" id="healthFill"></div></div>
+            <span class="health-number" id="healthText">100</span>
+          </div>
+        </div>
+        <div class="hud-item">
+          <span class="hud-label">Score</span>
+          <span class="hud-value" id="scoreText">000000</span>
+        </div>
+        <div class="hud-item">
+          <span class="hud-label">Wave</span>
+          <span class="hud-value" id="waveText">— / 3</span>
+        </div>
+        <div class="hud-item">
+          <span class="hud-label">Swarm</span>
+          <span class="hud-value" id="swarmText">Ready</span>
+        </div>
+      </div>
+      <div class="playfield">
+        <canvas id="game" width="800" height="600" aria-label="Game field. Move with arrow keys or A and D, fire with space or click."></canvas>
+        <div class="overlay" id="overlay">
+          <div class="card">
+            <div class="card-kicker" id="cardKicker">Incoming transmission</div>
+            <h2 id="cardTitle">The sky is swarming.</h2>
+            <p id="cardText">Three waves of night-flying trouble are headed your way. Blast them back before they reach your perimeter.</p>
+            <div class="instructions" id="instructions">
+              <span><span class="keycap">←</span> <span class="keycap">→</span> move</span>
+              <span><span class="keycap">SPACE</span> blast &amp; deflect</span>
+            </div>
+            <button class="start-button" id="startButton" type="button">START DEFENSE</button>
+          </div>
+        </div>
+      </div>
+      <div class="touch-controls" aria-label="Touch controls">
+        <div class="touch-group">
+          <button class="touch-button" id="leftButton" type="button" aria-label="Move left">←</button>
+          <button class="touch-button" id="rightButton" type="button" aria-label="Move right">→</button>
+        </div>
+        <button class="touch-button fire" id="fireButton" type="button" aria-label="Fire blaster">BLAST</button>
+      </div>
+      <footer class="bottomline">
+        <span><strong>Move:</strong> A / D or ← / → &nbsp; <strong>Fire:</strong> Space or click</span>
+        <span>Pulse blaster · 0.25s charge</span>
+      </footer>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const CONFIG = {
+        gameTitle: "Bat Blaster Defense",
+        version: "1.0.0",
+        settings: { screenWidth: 800, screenHeight: 600, fps: 60, backgroundColor: "#1a1a2e" },
+        player: {
+          health: 100, maxHealth: 100, position: { x: 400, y: 550 }, speed: 300,
+          weapon: { fireRateSeconds: 0.25, projectileSpeed: 650, deflectForce: 400, damage: 15 }
+        },
+        enemies: {
+          bat_standard: { health: 30, speed: 120, damageToPlayer: 10, points: 100, spawnWeight: 0.7 },
+          bat_fast: { health: 15, speed: 220, damageToPlayer: 15, points: 200, spawnWeight: 0.3 }
+        },
+        mechanics: { deflection: { knockbackDistance: 150, stunDurationSeconds: 0.5 }, dangerZoneRadius: 60 },
+        waves: [
+          { waveNumber: 1, totalBats: 10, spawnIntervalSeconds: 2 },
+          { waveNumber: 2, totalBats: 20, spawnIntervalSeconds: 1.5 },
+          { waveNumber: 3, totalBats: 35, spawnIntervalSeconds: 1 }
+        ]
+      };
+
+      const canvas = document.getElementById("game");
+      const ctx = canvas.getContext("2d");
+      const overlay = document.getElementById("overlay");
+      const startButton = document.getElementById("startButton");
+      const healthFill = document.getElementById("healthFill");
+      const healthText = document.getElementById("healthText");
+      const scoreText = document.getElementById("scoreText");
+      const waveText = document.getElementById("waveText");
+      const swarmText = document.getElementById("swarmText");
+      const cardKicker = document.getElementById("cardKicker");
+      const cardTitle = document.getElementById("cardTitle");
+      const cardText = document.getElementById("cardText");
+      const instructions = document.getElementById("instructions");
+      const W = CONFIG.settings.screenWidth;
+      const H = CONFIG.settings.screenHeight;
+      const keys = new Set();
+      const pointer = { firing: false };
+      const stars = Array.from({ length: 76 }, (_, i) => ({
+        x: (i * 197 + 31) % W,
+        y: (i * 131 + 19) % H,
+        radius: ((i * 17) % 10) / 10 + 0.55,
+        phase: (i * 13) % 9
+      }));
+
+      let state = "ready";
+      let player;
+      let bats = [];
+      let shots = [];
+      let particles = [];
+      let score = 0;
+      let waveIndex = 0;
+      let spawned = 0;
+      let spawnClock = 0;
+      let fireClock = 0;
+      let wavePause = 0;
+      let elapsed = 0;
+      let lastTime = performance.now();
+      let banner = { text: "", time: 0 };
+      let shake = 0;
+
+      function resetGame() {
+        player = { x: CONFIG.player.position.x, y: CONFIG.player.position.y, health: CONFIG.player.maxHealth, flash: 0 };
+        bats = [];
+        shots = [];
+        particles = [];
+        score = 0;
+        waveIndex = 0;
+        spawned = 0;
+        spawnClock = 0;
+        fireClock = 0;
+        wavePause = 0;
+        elapsed = 0;
+        shake = 0;
+        beginWave();
+        updateHud();
+      }
+
+      function beginWave() {
+        const wave = CONFIG.waves[waveIndex];
+        spawned = 0;
+        spawnClock = 0.55;
+        banner = { text: `WAVE ${wave.waveNumber}`, time: 1.8 };
+        waveText.textContent = `${wave.waveNumber} / ${CONFIG.waves.length}`;
+        swarmText.textContent = `${wave.totalBats} inbound`;
+      }
+
+      function startGame() {
+        resetGame();
+        state = "playing";
+        overlay.classList.add("hidden");
+        startButton.blur();
+        lastTime = performance.now();
+      }
+
+      function finishGame(won) {
+        state = won ? "won" : "lost";
+        overlay.classList.remove("hidden");
+        cardKicker.textContent = won ? "Perimeter secured" : "Signal lost";
+        cardTitle.textContent = won ? "You cleared the skies!" : "They broke through.";
+        cardText.textContent = won
+          ? `All three waves are down. You sent the swarm packing with ${score.toLocaleString()} points.`
+          : `The swarm reached your perimeter. You scored ${score.toLocaleString()} points. Ready for another run?`;
+        instructions.innerHTML = `<span>Final score <strong style="color:#e5d7ff">${score.toLocaleString()}</strong></span>`;
+        startButton.textContent = "PLAY AGAIN";
+        updateHud();
+      }
+
+      function updateHud() {
+        const health = player ? Math.max(0, player.health) : CONFIG.player.maxHealth;
+        healthFill.style.width = `${health}%`;
+        healthText.textContent = `${health}`;
+        scoreText.textContent = `${score}`.padStart(6, "0");
+        if (state === "ready") {
+          waveText.textContent = "— / 3";
+          swarmText.textContent = "Ready";
+        } else if (state === "playing") {
+          const wave = CONFIG.waves[waveIndex];
+          const remaining = wave.totalBats - spawned + bats.length;
+          waveText.textContent = `${wave.waveNumber} / ${CONFIG.waves.length}`;
+          swarmText.textContent = `${Math.max(0, remaining)} remaining`;
+        }
+      }
+
+      function chooseBatType() {
+        return Math.random() < CONFIG.enemies.bat_standard.spawnWeight ? "bat_standard" : "bat_fast";
+      }
+
+      function spawnBat() {
+        const type = chooseBatType();
+        const fast = type === "bat_fast";
+        const x = 56 + Math.random() * (W - 112);
+        const y = -34 - Math.random() * 35;
+        bats.push({
+          type, x, y, startX: x, health: CONFIG.enemies[type].health,
+          speed: CONFIG.enemies[type].speed * (1 + waveIndex * 0.08),
+          phase: Math.random() * Math.PI * 2,
+          phaseSpeed: 1.7 + Math.random() * 1.4,
+          stun: 0, flash: 0, knockX: 0, knockY: 0, radius: fast ? 16 : 20,
+          swoop: Math.random() < 0.5 ? -1 : 1
+        });
+      }
+
+      function fire() {
+        if (state !== "playing" || fireClock > 0) return;
+        fireClock = CONFIG.player.weapon.fireRateSeconds;
+        shots.push({ x: player.x, y: player.y - 22, radius: 5, speed: CONFIG.player.weapon.projectileSpeed, trail: 0 });
+        burst(player.x, player.y - 22, "#f5c2ff", 4, 95);
+      }
+
+      function burst(x, y, color, count, force) {
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = force * (0.25 + Math.random() * 0.75);
+          particles.push({
+            x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
+            life: .22 + Math.random() * .28, maxLife: .5, radius: 1.5 + Math.random() * 2.5, color
+          });
+        }
+      }
+
+      function damagePlayer(amount) {
+        player.health = Math.max(0, player.health - amount);
+        player.flash = .3;
+        shake = .22;
+        burst(player.x, player.y - 4, "#ff779f", 18, 180);
+        updateHud();
+        if (player.health <= 0) finishGame(false);
+      }
+
+      function update(dt) {
+        elapsed += dt;
+        fireClock = Math.max(0, fireClock - dt);
+        player.flash = Math.max(0, player.flash - dt);
+        shake = Math.max(0, shake - dt);
+        banner.time = Math.max(0, banner.time - dt);
+
+        const move = (keys.has("ArrowLeft") || keys.has("a") || keys.has("A") ? -1 : 0)
+          + (keys.has("ArrowRight") || keys.has("d") || keys.has("D") ? 1 : 0);
+        player.x = Math.max(32, Math.min(W - 32, player.x + move * CONFIG.player.speed * dt));
+        if (keys.has(" ") || pointer.firing) fire();
+
+        const wave = CONFIG.waves[waveIndex];
+        spawnClock -= dt;
+        if (spawned < wave.totalBats && spawnClock <= 0) {
+          spawnBat();
+          spawned++;
+          spawnClock = wave.spawnIntervalSeconds;
+          updateHud();
+        }
+
+        for (const shot of shots) {
+          shot.y -= shot.speed * dt;
+          shot.trail += dt;
+        }
+        shots = shots.filter(shot => shot.y > -20);
+
+        for (const bat of bats) {
+          bat.flash = Math.max(0, bat.flash - dt);
+          if (bat.stun > 0) {
+            bat.stun = Math.max(0, bat.stun - dt);
+            bat.x += bat.knockX * dt;
+            bat.y += bat.knockY * dt;
+            const decay = Math.exp(-4.2 * dt);
+            bat.knockX *= decay;
+            bat.knockY *= decay;
+          } else {
+            bat.phase += bat.phaseSpeed * dt;
+            const drift = bat.type === "bat_fast" ? 83 : 32;
+            const direction = bat.type === "bat_fast" ? Math.sin(bat.phase) * drift : Math.sin(bat.phase * .75) * drift;
+            const targetX = player.x - bat.x;
+            bat.x += (direction + Math.max(-35, Math.min(35, targetX * .08))) * dt;
+            bat.y += bat.speed * dt * (bat.type === "bat_fast" ? 1 + .13 * Math.sin(bat.phase * 1.4) : 1);
+          }
+          bat.x = Math.max(25, Math.min(W - 25, bat.x));
+          if (Math.hypot(bat.x - player.x, bat.y - player.y) < CONFIG.mechanics.dangerZoneRadius + bat.radius * .25) {
+            damagePlayer(CONFIG.enemies[bat.type].damageToPlayer);
+            bat.remove = true;
+          }
+          if (bat.y > H + 30) {
+            damagePlayer(CONFIG.enemies[bat.type].damageToPlayer);
+            bat.remove = true;
+          }
+        }
+
+        for (const shot of shots) {
+          const bat = bats.find(candidate => !candidate.remove && Math.hypot(candidate.x - shot.x, candidate.y - shot.y) < candidate.radius + shot.radius + 3);
+          if (!bat) continue;
+          shot.remove = true;
+          bat.health -= CONFIG.player.weapon.damage;
+          bat.flash = .12;
+          const dx = bat.x - player.x;
+          const dy = bat.y - player.y;
+          const distance = Math.max(1, Math.hypot(dx, dy));
+          const force = CONFIG.player.weapon.deflectForce;
+          bat.knockX = dx / distance * force + (dx === 0 ? (Math.random() < .5 ? -50 : 50) : 0);
+          bat.knockY = dy / distance * force;
+          bat.x += dx / distance * CONFIG.mechanics.deflection.knockbackDistance;
+          bat.y += dy / distance * CONFIG.mechanics.deflection.knockbackDistance;
+          bat.stun = CONFIG.mechanics.deflection.stunDurationSeconds;
+          burst(shot.x, shot.y, "#dcb3ff", 10, 170);
+          if (bat.health <= 0) {
+            bat.remove = true;
+            score += CONFIG.enemies[bat.type].points;
+            burst(bat.x, bat.y, bat.type === "bat_fast" ? "#ffb677" : "#c586ff", 18, 220);
+          }
+        }
+
+        shots = shots.filter(shot => !shot.remove);
+        bats = bats.filter(bat => !bat.remove);
+
+        for (const particle of particles) {
+          particle.life -= dt;
+          particle.x += particle.vx * dt;
+          particle.y += particle.vy * dt;
+          const drag = Math.exp(-3.2 * dt);
+          particle.vx *= drag;
+          particle.vy *= drag;
+        }
+        particles = particles.filter(particle => particle.life > 0);
+
+        if (spawned === wave.totalBats && bats.length === 0) {
+          wavePause += dt;
+          if (wavePause > 1.4) {
+            wavePause = 0;
+            waveIndex++;
+            if (waveIndex >= CONFIG.waves.length) {
+              finishGame(true);
+            } else {
+              beginWave();
+            }
+          }
+        }
+        updateHud();
+      }
+
+      function drawBackground() {
+        ctx.fillStyle = CONFIG.settings.backgroundColor;
+        ctx.fillRect(0, 0, W, H);
+
+        const glow = ctx.createRadialGradient(W / 2, 275, 40, W / 2, 275, 480);
+        glow.addColorStop(0, "rgba(91, 56, 143, .17)");
+        glow.addColorStop(1, "rgba(26, 26, 46, 0)");
+        ctx.fillStyle = glow;
+        ctx.fillRect(0, 0, W, H);
+
+        for (const star of stars) {
+          const alpha = .28 + .42 * (Math.sin(elapsed * .8 + star.phase) + 1) / 2;
+          ctx.fillStyle = `rgba(208, 192, 255, ${alpha})`;
+          ctx.beginPath();
+          ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.strokeStyle = "rgba(148, 112, 213, .07)";
+        ctx.lineWidth = 1;
+        for (let y = 55; y < H; y += 55) {
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(W, y);
+          ctx.stroke();
+        }
+
+        const danger = ctx.createLinearGradient(0, 470, 0, H);
+        danger.addColorStop(0, "rgba(240, 85, 140, 0)");
+        danger.addColorStop(1, "rgba(240, 85, 140, .13)");
+        ctx.fillStyle = danger;
+        ctx.fillRect(0, 470, W, 130);
+
+        ctx.save();
+        ctx.setLineDash([5, 9]);
+        ctx.strokeStyle = "rgba(250, 116, 164, .2)";
+        ctx.beginPath();
+        ctx.moveTo(0, 489);
+        ctx.lineTo(W, 489);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.fillStyle = "rgba(255, 154, 193, .45)";
+        ctx.font = "700 9px ui-sans-serif, system-ui, sans-serif";
+        ctx.textAlign = "right";
+        ctx.fillText("DANGER ZONE", W - 18, 482);
+      }
+
+      function drawBat(bat) {
+        const fast = bat.type === "bat_fast";
+        const primary = bat.flash > 0 ? "#fff2ff" : fast ? "#ffaf76" : "#b98aff";
+        const secondary = fast ? "#e870a8" : "#8156d6";
+        const flap = Math.sin(elapsed * (fast ? 16 : 10) + bat.phase) * (fast ? 12 : 9);
+        ctx.save();
+        ctx.translate(bat.x, bat.y);
+        if (bat.stun > 0) ctx.rotate(Math.sin(elapsed * 32 + bat.phase) * .12);
+        ctx.shadowColor = fast ? "rgba(255, 140, 143, .7)" : "rgba(180, 118, 255, .65)";
+        ctx.shadowBlur = 15;
+
+        ctx.fillStyle = secondary;
+        ctx.beginPath();
+        ctx.moveTo(-5, 0);
+        ctx.quadraticCurveTo(-17, -10 - flap, -29, -7 - flap);
+        ctx.quadraticCurveTo(-27, 4, -22, 12);
+        ctx.quadraticCurveTo(-16, 5, -12, 14);
+        ctx.quadraticCurveTo(-6, 8, 0, 8);
+        ctx.quadraticCurveTo(6, 8, 12, 14);
+        ctx.quadraticCurveTo(16, 5, 22, 12);
+        ctx.quadraticCurveTo(27, 4, 29, -7 - flap);
+        ctx.quadraticCurveTo(17, -10 - flap, 5, 0);
+        ctx.fill();
+
+        ctx.fillStyle = primary;
+        ctx.beginPath();
+        ctx.ellipse(0, 1, 10, 13, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = fast ? "#fff0d3" : "#e6d7ff";
+        ctx.beginPath();
+        ctx.arc(-3.7, -2, 1.8, 0, Math.PI * 2);
+        ctx.arc(3.7, -2, 1.8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#392249";
+        ctx.beginPath();
+        ctx.arc(-3.7, -2, .8, 0, Math.PI * 2);
+        ctx.arc(3.7, -2, .8, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#ffb5d4";
+        ctx.beginPath();
+        ctx.moveTo(-2, 10);
+        ctx.lineTo(0, 14);
+        ctx.lineTo(2, 10);
+        ctx.fill();
+        ctx.restore();
+
+        if (bat.health < (fast ? 15 : 30)) {
+          const max = fast ? 15 : 30;
+          ctx.fillStyle = "rgba(14, 13, 27, .7)";
+          ctx.fillRect(bat.x - 14, bat.y - 24, 28, 3);
+          ctx.fillStyle = "#ff9bbd";
+          ctx.fillRect(bat.x - 14, bat.y - 24, 28 * Math.max(0, bat.health / max), 3);
+        }
+      }
+
+      function drawPlayer() {
+        const x = player ? player.x : CONFIG.player.position.x;
+        const y = CONFIG.player.position.y;
+        const pulse = 1 + Math.sin(elapsed * 5) * .06;
+
+        ctx.save();
+        ctx.strokeStyle = "rgba(255, 115, 170, .26)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(x, y, CONFIG.mechanics.dangerZoneRadius, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(pulse, pulse);
+        ctx.shadowColor = player && player.flash > 0 ? "#ff7093" : "#8a65ff";
+        ctx.shadowBlur = 21;
+        ctx.fillStyle = player && player.flash > 0 ? "#ff9cb2" : "#a586ff";
+        ctx.beginPath();
+        ctx.moveTo(0, -23);
+        ctx.lineTo(24, 17);
+        ctx.lineTo(11, 12);
+        ctx.lineTo(0, 19);
+        ctx.lineTo(-11, 12);
+        ctx.lineTo(-24, 17);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = "#ece3ff";
+        ctx.beginPath();
+        ctx.moveTo(0, -15);
+        ctx.lineTo(6, 5);
+        ctx.lineTo(0, 2);
+        ctx.lineTo(-6, 5);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = "#64e8ff";
+        ctx.shadowColor = "#64e8ff";
+        ctx.shadowBlur = 12;
+        ctx.fillRect(-3, 10, 6, 9);
+        ctx.restore();
+
+        if (state === "playing" && (keys.has(" ") || pointer.firing)) {
+          ctx.save();
+          ctx.globalAlpha = .15 + Math.random() * .15;
+          ctx.fillStyle = "#a9f6ff";
+          ctx.beginPath();
+          ctx.moveTo(x - 4, y - 22);
+          ctx.lineTo(x + 4, y - 22);
+          ctx.lineTo(x + 10, y - 130);
+          ctx.lineTo(x - 10, y - 130);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      function draw() {
+        ctx.save();
+        if (shake > 0) ctx.translate((Math.random() - .5) * shake * 38, (Math.random() - .5) * shake * 30);
+        drawBackground();
+
+        for (const particle of particles) {
+          ctx.globalAlpha = Math.max(0, particle.life / particle.maxLife);
+          ctx.fillStyle = particle.color;
+          ctx.shadowColor = particle.color;
+          ctx.shadowBlur = 8;
+          ctx.beginPath();
+          ctx.arc(particle.x, particle.y, particle.radius, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+        ctx.shadowBlur = 0;
+
+        for (const shot of shots) {
+          ctx.shadowColor = "#8ff6ff";
+          ctx.shadowBlur = 18;
+          ctx.fillStyle = "#ddfcff";
+          ctx.beginPath();
+          ctx.ellipse(shot.x, shot.y, 4, 11, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = "rgba(100, 232, 255, .28)";
+          ctx.fillRect(shot.x - 2, shot.y + 8, 4, 13);
+        }
+
+        for (const bat of bats) drawBat(bat);
+        drawPlayer();
+
+        if (banner.time > 0 && state === "playing") {
+          ctx.save();
+          ctx.globalAlpha = Math.min(1, banner.time * 2);
+          ctx.textAlign = "center";
+          ctx.shadowColor = "#a981ff";
+          ctx.shadowBlur = 18;
+          ctx.fillStyle = "#f3eaff";
+          ctx.font = "900 30px ui-sans-serif, system-ui, sans-serif";
+          ctx.fillText(banner.text, W / 2, 96);
+          ctx.restore();
+        }
+        ctx.restore();
+      }
+
+      function frame(time) {
+        const dt = Math.min((time - lastTime) / 1000, .04);
+        lastTime = time;
+        if (state === "playing") update(dt);
+        else {
+          elapsed += dt;
+          for (const particle of particles) {
+            particle.life -= dt;
+            particle.x += particle.vx * dt;
+            particle.y += particle.vy * dt;
+          }
+          particles = particles.filter(particle => particle.life > 0);
+        }
+        draw();
+        requestAnimationFrame(frame);
+      }
+
+      document.addEventListener("keydown", event => {
+        if (["ArrowLeft", "ArrowRight", " "].includes(event.key)) event.preventDefault();
+        keys.add(event.key);
+        if (event.key === "Enter" && state !== "playing") startGame();
+        if (event.key === " " && state === "playing") fire();
+      });
+
+      document.addEventListener("keyup", event => keys.delete(event.key));
+      window.addEventListener("blur", () => { keys.clear(); pointer.firing = false; });
+
+      canvas.addEventListener("pointerdown", event => {
+        if (state !== "playing") return;
+        pointer.firing = true;
+        canvas.setPointerCapture(event.pointerId);
+        fire();
+      });
+      canvas.addEventListener("pointerup", () => { pointer.firing = false; });
+      canvas.addEventListener("pointercancel", () => { pointer.firing = false; });
+
+      function bindHoldButton(id, key) {
+        const button = document.getElementById(id);
+        const down = event => {
+          event.preventDefault();
+          keys.add(key);
+          button.classList.add("pressed");
+          button.setPointerCapture(event.pointerId);
+        };
+        const up = () => {
+          keys.delete(key);
+          button.classList.remove("pressed");
+        };
+        button.addEventListener("pointerdown", down);
+        button.addEventListener("pointerup", up);
+        button.addEventListener("pointercancel", up);
+        button.addEventListener("lostpointercapture", up);
+      }
+
+      bindHoldButton("leftButton", "ArrowLeft");
+      bindHoldButton("rightButton", "ArrowRight");
+      const fireButton = document.getElementById("fireButton");
+      fireButton.addEventListener("pointerdown", event => {
+        event.preventDefault();
+        pointer.firing = true;
+        fireButton.classList.add("pressed");
+        fireButton.setPointerCapture(event.pointerId);
+        fire();
+      });
+      const stopFiring = () => {
+        pointer.firing = false;
+        fireButton.classList.remove("pressed");
+      };
+      fireButton.addEventListener("pointerup", stopFiring);
+      fireButton.addEventListener("pointercancel", stopFiring);
+      fireButton.addEventListener("lostpointercapture", stopFiring);
+      startButton.addEventListener("click", startGame);
+
+      updateHud();
+      requestAnimationFrame(frame);
+    })();
+  </script>
+</body>
+</html>
